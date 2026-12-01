@@ -33,3 +33,4 @@ details{border:1px solid var(--line);border-radius:8px;padding:.6rem 1rem;margin
 summary{cursor:pointer;font-weight:600}
 .related{border-top:1px solid var(--line);margin-top:2rem;padding-top:1rem}
 .site-footer{border-top:1px solid var(--line);background:var(--soft);padding:1.5rem 0;font-size:.9rem;color:var(--mut)}
+.guide-list{list-style:none;padding:0}.guide-list li{margin:0 0 1rem}.guide-list span{color:#555;font-size:.95rem}
