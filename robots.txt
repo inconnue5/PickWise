@@ -1,0 +1,5 @@
+# Allow all crawlers
+User-agent: *
+Allow: /
+
+Sitemap: https://inconnue5.github.io/seo-practice-site/sitemap.xml
