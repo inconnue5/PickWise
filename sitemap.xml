@@ -1,87 +1,129 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://inconnue5.github.io/seo-practice-site/</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://inconnue5.github.io/seo-practice-site/images/home.png</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://inconnue5.github.io/seo-practice-site/guides.html</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://inconnue5.github.io/seo-practice-site/images/guides.png</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://inconnue5.github.io/seo-practice-site/about.html</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
+    <image:image>
+      <image:loc>https://inconnue5.github.io/seo-practice-site/images/about.png</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://inconnue5.github.io/seo-practice-site/contact.html</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
+    <image:image>
+      <image:loc>https://inconnue5.github.io/seo-practice-site/images/contact.png</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://inconnue5.github.io/seo-practice-site/get-first-freelance-client-morocco.html</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://inconnue5.github.io/seo-practice-site/images/get-first-freelance-client-morocco.png</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://inconnue5.github.io/seo-practice-site/receive-upwork-payments-morocco.html</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://inconnue5.github.io/seo-practice-site/images/receive-upwork-payments-morocco.png</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://inconnue5.github.io/seo-practice-site/price-freelance-services-dirhams.html</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://inconnue5.github.io/seo-practice-site/images/price-freelance-services-dirhams.png</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://inconnue5.github.io/seo-practice-site/linkedin-tips-freelancers-morocco.html</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://inconnue5.github.io/seo-practice-site/images/linkedin-tips-freelancers-morocco.png</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://inconnue5.github.io/seo-practice-site/cold-email-template-freelancers-morocco.html</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://inconnue5.github.io/seo-practice-site/images/cold-email-template-freelancers-morocco.png</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://inconnue5.github.io/seo-practice-site/auto-entrepreneur-freelance-morocco-guide.html</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://inconnue5.github.io/seo-practice-site/images/auto-entrepreneur-freelance-morocco-guide.png</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://inconnue5.github.io/seo-practice-site/freelance-invoice-template-morocco.html</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://inconnue5.github.io/seo-practice-site/images/freelance-invoice-template-morocco.png</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://inconnue5.github.io/seo-practice-site/freelance-contract-checklist-morocco.html</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://inconnue5.github.io/seo-practice-site/images/freelance-contract-checklist-morocco.png</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://inconnue5.github.io/seo-practice-site/freelance-portfolio-website-moroccan-beginners.html</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://inconnue5.github.io/seo-practice-site/images/freelance-portfolio-website-moroccan-beginners.png</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://inconnue5.github.io/seo-practice-site/freelance-marketing-plan-beginners-morocco.html</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://inconnue5.github.io/seo-practice-site/images/freelance-marketing-plan-beginners-morocco.png</image:loc>
+    </image:image>
   </url>
 </urlset>
