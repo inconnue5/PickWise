@@ -73,16 +73,15 @@ body.home .hsearch{display:none}
 
 /* section titles, tiles, rows */
 .sec{font-size:1.6rem;margin:2.2rem 0 .9rem}
-.tiles,.grid{perspective:1100px}
 .tiles{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));padding:0 8px 8px 0}
 .tile3d{display:block;text-decoration:none;color:var(--ink);background:var(--ct);border:2px solid var(--ink);border-radius:18px;padding:1.4rem 1.3rem;min-height:150px;
   box-shadow:1px 1px 0 var(--c),2px 2px 0 var(--c),3px 3px 0 var(--c),4px 4px 0 var(--c),5px 5px 0 var(--c),6px 6px 0 var(--c),7px 7px 0 var(--c),8px 8px 0 var(--c),14px 24px 26px -12px rgba(23,26,43,.4);
-  transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .15s ease-out}
+  transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .15s ease-out}
 .tile-in{display:flex;flex-direction:column;gap:.35rem;height:100%}
 .tile-in strong{font-family:var(--serif);font-size:1.45rem}
 .tile-in span{color:var(--mut);flex:1}
 .tile-in em{font-style:normal;font-weight:700;color:var(--c)}
-.row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,230px);gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:.5rem .4rem 1.4rem;perspective:1100px}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,230px);gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:.5rem .4rem 1.4rem}
 .row .card{scroll-snap-align:start}
 .trust{list-style:none;padding:0;margin:2.4rem 0 0;display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .trust li{border-left:3px solid var(--ink);padding:.2rem 0 .2rem .9rem}
@@ -103,7 +102,7 @@ body.home .hsearch{display:none}
 /* product cards */
 .grid{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));padding:.4rem 0 1rem}
 .card{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;padding:.6rem;transform-style:preserve-3d;
-  transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .15s ease-out,box-shadow .2s;
+  transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .15s ease-out,box-shadow .2s;
   box-shadow:0 1px 0 var(--line),0 12px 18px -14px rgba(23,26,43,.4),0 30px 34px -28px rgba(23,26,43,.35)}
 .card:hover{box-shadow:0 1px 0 var(--line),0 18px 24px -14px rgba(23,26,43,.45),0 40px 44px -28px rgba(23,26,43,.4)}
 .media{position:relative;aspect-ratio:1;border-radius:9px;overflow:hidden;background:var(--ct);transform:translateZ(14px)}
