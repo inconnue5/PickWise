@@ -10,19 +10,39 @@ ROOT = os.path.dirname(HERE)
 REL = "sponsored nofollow noopener noreferrer"
 esc = html.escape
 CAT = {c["key"]: c for c in CATS}
-HEART = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 5 6 5c2 0 3.4 1 '
-         '4 2.2h4C14.600 6 16 5 18 5c3.300 0 5.100 3.400 3.600 6.800C19.500 16.400 12 21 12 21z"/></svg>')
+HEART_D = ("M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 5 6 5c2 0 3.4 1 4 2.2h4C14.6 6 16 5 18 5c3.3 0 5.1 3.4 3.6 6.8"
+           "C19.5 16.4 12 21 12 21z")
+HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="%s"/></svg>' % HEART_D
+
+# Logo: an isometric cube. Three faces = the three categories (rose, brass, blue); the heart is "saved".
+FAVICON = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">'
+    '<path fill="#B0306A" d="M20 2.5 36.5 12 20 21.5 3.5 12z"/><path fill="#7C5A00" d="M3.5 12 20 21.5V38L3.5 28.5z"/>'
+    '<path fill="#1E58A8" d="M36.5 12 20 21.5V38L36.5 28.5z"/>'
+    '<path fill="none" stroke="#FFFDFB" stroke-width="1.6" stroke-linejoin="round" '
+    'd="M20 2.5 36.5 12v16.5L20 38 3.5 28.5V12zM3.5 12 20 21.5 36.5 12M20 21.5V38"/>'
+    '<path transform="translate(15 7) scale(.42)" fill="#FFFDFB" d="%s"/></svg>' % HEART_D)
+LOGO_SVG = FAVICON.replace('<svg xmlns="http://www.w3.org/2000/svg"',
+                           '<svg class="mark" width="32" height="32" aria-hidden="true" focusable="false"')
 
 
 def load_products():
-    path = os.path.join(HERE, "products.json")
-    with open(path, encoding="utf-8") as f:
+    with open(os.path.join(HERE, "products.json"), encoding="utf-8") as f:
         items = json.load(f)
     items.sort(key=lambda p: p.get("added", ""), reverse=True)
     return items
 
 
 PRODUCTS = load_products()
+
+# search suggestions: categories first, then subcategories
+SUGG = []
+for _c in CATS:
+    SUGG.append({"l": _c["name"], "h": _c["slug"] + ".html", "i": "Category"})
+for _c in CATS:
+    for _v, _l in _c["subs"]:
+        SUGG.append({"l": _l, "h": "%s.html?sub=%s" % (_c["slug"], _v), "i": "in " + _c["name"]})
+SUGG.append({"l": "Saved items", "h": "shop.html?saved=1", "i": "Your wishlist"})
 
 
 def url(slug):
@@ -63,15 +83,17 @@ def card(p):
     price_html = "<strong>$%.2f</strong>" % price + (" <s>$%.2f</s>" % old if old > price else "")
     tip = '<p class="tip">%s</p>' % esc(p["tip"]) if p.get("tip") else ""
     link = 'href="%s" target="_blank" rel="%s"' % (esc(p["url"], True), REL)
+    n = esc(p["name"], True)
     return (
         '<article class="card cat-%s" data-id="%s" data-cat="%s" data-sub="%s" data-name="%s" data-price="%.2f" '
         'data-rating="%s" data-added="%s">'
         '<div class="media"><a %s aria-label="%s on AliExpress">%s</a>%s'
-        '<button class="heart" type="button" aria-pressed="false" aria-label="Save %s" data-save="%s">%s</button></div>'
+        '<button class="heart" type="button" aria-pressed="false" aria-label="Save %s" data-save="%s">%s</button>'
+        '<button class="qv" type="button" data-qv aria-label="Quick view: %s">Quick view</button></div>'
         '<div class="body"><h3><a %s>%s</a></h3>%s<p class="price">%s</p>%s</div></article>'
     ) % (c["cls"], esc(str(p["id"]), True), p["category"], p["sub"], esc(p["name"].lower(), True), price,
-         p.get("rating", 0), p.get("added", ""), link, esc(p["name"], True), img, badge,
-         esc(p["name"], True), esc(str(p["id"]), True), HEART, link, esc(p["name"]), rate, price_html, tip)
+         p.get("rating", 0), p.get("added", ""), link, n, img, badge,
+         n, esc(str(p["id"]), True), HEART, n, link, esc(p["name"]), rate, price_html, tip)
 
 
 def placeholder(cat_key, sub_label):
@@ -83,8 +105,7 @@ def placeholder(cat_key, sub_label):
 
 
 def placeholders(cat_keys, n):
-    out = []
-    i = 0
+    out, i = [], 0
     while len(out) < n:
         c = CAT[cat_keys[i % len(cat_keys)]]
         label = c["subs"][(i // len(cat_keys)) % len(c["subs"])][1]
@@ -107,14 +128,27 @@ def head(title, desc, slug, extra_ld=(), robots=None, og="website"):
     return (
         '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+        '<meta name="theme-color" content="#FFFDFB">\n'
         "<title>%s</title>\n<meta name=\"description\" content=\"%s\">\n%s"
         '<link rel="canonical" href="%s">\n'
         '<meta property="og:type" content="%s">\n<meta property="og:site_name" content="PickWise">\n'
         '<meta property="og:title" content="%s">\n<meta property="og:description" content="%s">\n'
         '<meta property="og:url" content="%s">\n<meta name="twitter:card" content="summary">\n'
+        '<link rel="icon" href="favicon.svg" type="image/svg+xml">\n'
         '<link rel="stylesheet" href="styles.css">\n%s</head>\n'
     ) % (esc(title), esc(desc, True), r, cu, og, esc(title, True), esc(desc, True), cu,
          "".join(x + "\n" for x in extra_ld))
+
+
+def search_form(cls, uid, placeholder_text):
+    return (
+        '<form class="%s" action="shop.html" role="search" data-suggest>'
+        '<label class="sr" for="q-%s">Search products</label>'
+        '<input id="q-%s" name="q" type="search" placeholder="%s" autocomplete="off" role="combobox" '
+        'aria-autocomplete="list" aria-expanded="false" aria-controls="sl-%s">'
+        '<button type="submit">Search</button>'
+        '<ul class="sugg" id="sl-%s" role="listbox" aria-label="Suggestions" hidden></ul></form>'
+    ) % (cls, uid, uid, esc(placeholder_text, True), uid, uid)
 
 
 def header(current, body_class):
@@ -124,25 +158,32 @@ def header(current, body_class):
     return (
         '<body class="%s">\n<a class="skip" href="#main">Skip to content</a>\n'
         '<header class="site-header"><div class="wrap bar">\n'
-        '<a class="logo" href="index.html"><span class="chips" aria-hidden="true"><i></i><i></i><i></i></span>PickWise</a>\n'
-        '<form class="hsearch" action="shop.html" role="search"><label class="sr" for="q-h">Search products</label>'
-        '<input id="q-h" name="q" type="search" placeholder="Search products" autocomplete="off">'
-        '<button type="submit">Search</button></form>\n'
+        '<a class="logo" href="index.html" aria-label="PickWise home">%s<span>PickWise</span></a>\n'
+        '%s\n'
         '<a class="saved" href="shop.html?saved=1" aria-label="Saved items">%s<span data-saved-count>0</span></a>\n'
         '<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>\n'
         '<nav id="nav" class="nav" aria-label="Main">%s</nav>\n</div></header>\n'
-    ) % (body_class, HEART, links)
+    ) % (body_class, LOGO_SVG, search_form("hsearch", "h", "Search products"), HEART, links)
 
 
-FOOTER = """<footer class="site-footer"><div class="wrap">
-<p>&copy; 2026 PickWise. Some links may earn us a commission. <a href="affiliate-disclosure.html">Affiliate disclosure</a>.</p>
-<p>PickWise is independent and not affiliated with AliExpress. Checkout, delivery and returns happen on AliExpress.</p>
-<p><a href="about.html">About</a> &middot; <a href="contact.html">Contact</a> &middot; <a href="seo-case-study.html">SEO case study</a> &middot; <a href="sitemap.xml">Sitemap</a></p>
-</div></footer>
-<script src="script.js" defer></script>
-</body>
-</html>
-"""
+def footer():
+    return (
+        '<footer class="site-footer"><div class="wrap">\n'
+        '<p>&copy; 2026 PickWise. Some links may earn us a commission. <a href="affiliate-disclosure.html">Affiliate disclosure</a>.</p>\n'
+        '<p>PickWise is independent and not affiliated with AliExpress. Checkout, delivery and returns happen on AliExpress.</p>\n'
+        '<p><a href="about.html">About</a> &middot; <a href="contact.html">Contact</a> &middot; '
+        '<a href="seo-case-study.html">SEO case study</a> &middot; <a href="sitemap.xml">Sitemap</a></p>\n</div></footer>\n'
+        '<dialog class="qv-dialog" id="qv" aria-labelledby="qv-title">'
+        '<form method="dialog"><button class="qv-close" aria-label="Close quick view">&times;</button></form>'
+        '<div class="qv-grid"><div class="qv-media" data-qv-media></div><div class="qv-body">'
+        '<h2 id="qv-title" data-qv-title></h2><p class="rate" data-qv-rate></p><p class="price" data-qv-price></p>'
+        '<p class="tip" data-qv-tip></p>'
+        '<p><a class="btn" data-qv-link target="_blank" rel="%s">View on AliExpress</a></p>'
+        '<p class="hint">Opens AliExpress in a new tab. Some links may earn us a commission.</p>'
+        '</div></div></dialog>\n'
+        '<script type="application/json" id="suggest-data">%s</script>\n'
+        '<script src="script.js" defer></script>\n</body>\n</html>\n'
+    ) % (REL, json.dumps(SUGG, ensure_ascii=False).replace("</", "<\\/"))
 
 
 def breadcrumb_ld(trail):
@@ -168,7 +209,8 @@ def toolbar(chips, key):
 
 
 def empty_msgs(has_products):
-    msg = "No products match. Try clearing the filters." if has_products else "New arrivals are on the way."
+    msg = "No products match. Try clearing the filters." if has_products else \
+        "New arrivals are on the way. Save this page and check back soon."
     return '<p class="empty" data-empty hidden>%s</p>\n' % msg
 
 
@@ -179,28 +221,28 @@ def page_home():
         row = "".join(card(p) for p in PRODUCTS[:8])
     tiles = "".join(
         '<a class="tile3d t-%s" href="%s"><span class="tile-in"><strong>%s</strong><span>%s</span>'
-        '<em>Shop %s</em></span></a>' % (c["cls"], href(c["slug"]), esc(c["name"]), esc(c["blurb"]), esc(c["name"].split(" ")[0].lower()))
+        '<em>Shop %s</em></span></a>' % (c["cls"], href(c["slug"]), esc(c["name"]), esc(c["blurb"]),
+                                         esc(c["name"].split(" ")[0].lower()))
         for c in CATS)
     trust = "".join("<li><strong>%s</strong><span>%s</span></li>" % (esc(a), esc(b)) for a, b in HOME["trust"])
     quick = "".join('<a href="%s">%s</a>' % (href(c["slug"]), esc(c["name"])) for c in CATS)
+    cube = ('<div class="cube-wrap"><div class="cube">'
+            '<i class="a">Beauty</i><i class="b">Jewelry</i><i class="c">Clothing</i>'
+            '<i class="d">Picked</i><i class="e"></i><i class="f"></i></div></div>')
     body = (
         '<main id="main"><div class="wrap">\n<section class="hero" data-hero>\n<div class="hero-copy">\n'
-        "<h1>%s</h1>\n<p class=\"lead\">%s</p>\n"
-        '<form class="hero-search" action="shop.html" role="search"><label class="sr" for="q-hero">Search products</label>'
-        '<input id="q-hero" name="q" type="search" placeholder="Search dresses, rings, makeup..." autocomplete="off">'
-        '<button type="submit">Search</button></form>\n<p class="quick">Browse: %s</p>\n</div>\n'
-        '<div class="scene" aria-hidden="true">'
-        '<div class="f f1"><b></b><i></i><i></i></div><div class="f f2"><b></b><i></i><i></i></div>'
-        '<div class="f f3"><b></b><i></i><i></i></div></div>\n</section>\n'
+        "<h1>%s</h1>\n<p class=\"lead\">%s</p>\n%s\n<p class=\"quick\">Browse: %s</p>\n</div>\n"
+        '<div class="scene" aria-hidden="true">%s</div>\n</section>\n'
         '<section aria-labelledby="cats"><h2 id="cats" class="sec">Shop by category</h2><div class="tiles">%s</div></section>\n'
         '<section aria-labelledby="new"><h2 id="new" class="sec">New arrivals</h2><div class="row">%s</div></section>\n'
         '<ul class="trust">%s</ul>\n</div></main>\n'
-    ) % (esc(HOME["h1"]), esc(HOME["lead"]), quick, tiles, row, trust)
+    ) % (esc(HOME["h1"]), esc(HOME["lead"]), search_form("hero-search", "hero", "Search dresses, rings, makeup..."),
+         quick, cube, tiles, row, trust)
     ld_site = ld({"@context": "https://schema.org", "@type": "WebSite", "name": "PickWise", "url": BASE,
                   "inLanguage": "en", "description": HOME["desc"],
                   "potentialAction": {"@type": "SearchAction", "target": BASE + "shop.html?q={search_term_string}",
                                      "query-input": "required name=search_term_string"}})
-    return head(HOME["title"], HOME["desc"], "index", [ld_site]) + header(None, "home") + body + FOOTER
+    return head(HOME["title"], HOME["desc"], "index", [ld_site]) + header(None, "home") + body + footer()
 
 
 def page_listing(slug, title, desc, h1, lead, chips, key, cat_keys, n_ph, cat=None):
@@ -208,14 +250,13 @@ def page_listing(slug, title, desc, h1, lead, chips, key, cat_keys, n_ph, cat=No
     robots = "noindex,follow" if (n == 0 or slug == "shop") else None
     trail = [("Home", BASE)] + ([(cat["name"], url(cat["slug"]))] if cat else [("All products", url("shop"))])
     body_class = ("cat-%s" % cat["cls"]) if cat else ""
-    cls = ' data-shop' if True else ""
     out = head(title, desc, slug, [breadcrumb_ld(trail)], robots) + header(slug, body_class)
     out += '<main id="main"><div class="wrap">\n<p class="crumbs"><a href="index.html">Home</a> / %s</p>\n' % esc(
         cat["name"] if cat else "All products")
     out += "<h1>%s</h1>\n<p class=\"lead\">%s</p>\n" % (esc(h1), esc(lead))
     out += '<div data-shop data-real="%d">\n' % n + toolbar(chips, key)
     out += '<div class="grid" data-grid>%s</div>\n' % grid + empty_msgs(n > 0) + "</div>\n"
-    out += "</div></main>\n" + FOOTER
+    out += "</div></main>\n" + footer()
     return out
 
 
@@ -235,7 +276,7 @@ def page_info(d, study=False):
     out += "<h1>%s</h1>\n<p class=\"lead\">%s</p>\n" % (esc(d["h1"]), esc(d["lead"]))
     if study:
         out += '<p class="meta">By Amine Boubker. Started December 1, 2026. Last updated December 2, 2026.</p>\n'
-    out += '<div class="prose">' + d["body"] + "</div>\n</div></main>\n" + FOOTER
+    out += '<div class="prose">' + d["body"] + "</div>\n</div></main>\n" + footer()
     return out
 
 
@@ -247,11 +288,12 @@ def page_404():
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Page Not Found | PickWise</title>
 <meta name="robots" content="noindex">
+<link rel="icon" href="/PickWise/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/PickWise/styles.css">
 </head>
 <body>
 <header class="site-header"><div class="wrap bar">
-<a class="logo" href="/PickWise/"><span class="chips" aria-hidden="true"><i></i><i></i><i></i></span>PickWise</a>
+<a class="logo" href="/PickWise/" aria-label="PickWise home">@@LOGO@@<span>PickWise</span></a>
 </div></header>
 <main id="main"><div class="wrap prose-page">
 <h1>Page not found</h1>
@@ -265,7 +307,7 @@ def page_404():
 </div></main>
 </body>
 </html>
-"""
+""".replace("@@LOGO@@", LOGO_SVG)
 
 
 def sitemap():
@@ -284,15 +326,15 @@ def write(name, text):
 if __name__ == "__main__":
     write("index.html", page_home())
     for c in CATS:
-        chips = [(v, l) for v, l in c["subs"]]
         write(c["slug"] + ".html", page_listing(c["slug"], c["title"], c["desc"], c["name"], c["lead"],
-                                                chips, "sub", [c["key"]], 8, c))
+                                                list(c["subs"]), "sub", [c["key"]], 8, c))
     write("shop.html", page_listing("shop", SHOP["title"], SHOP["desc"], SHOP["h1"], SHOP["lead"],
                                     [(c["key"], c["name"]) for c in CATS], "cat", [c["key"] for c in CATS], 12))
     for d in INFO:
         write(d["slug"] + ".html", page_info(d))
     write("seo-case-study.html", page_info(CASE_STUDY, True))
     write("404.html", page_404())
+    write("favicon.svg", '<?xml version="1.0" encoding="UTF-8"?>\n' + FAVICON + "\n")
     write("sitemap.xml", sitemap())
     write("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n" % BASE)
     print("built shop: %d products" % len(PRODUCTS))
