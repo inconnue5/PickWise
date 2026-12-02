@@ -114,8 +114,8 @@ body.home .hsearch{display:none}
 .heart svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2}
 .heart[aria-pressed="true"] svg{fill:var(--rose);stroke:var(--rose)}
 .body{padding:.7rem .2rem .3rem;transform:translateZ(8px)}
-.body h3{font-family:var(--sans);font-size:1rem;font-weight:600;letter-spacing:0;line-height:1.35;margin:0 0 .25rem}
-.body h3 a{text-decoration:none}.body h3 a:hover{text-decoration:underline}
+.body :is(h2,h3){font-family:var(--sans);font-size:1rem;font-weight:600;letter-spacing:0;line-height:1.35;margin:0 0 .25rem}
+.body :is(h2,h3) a{text-decoration:none}.body :is(h2,h3) a:hover{text-decoration:underline}
 .rate{margin:0;font-size:.88rem;color:var(--mut)}.rate span{color:#9A6B00}
 .price{margin:.2rem 0 0}.price strong{font-size:1.15rem}.price s{color:var(--mut);margin-left:.4rem;font-size:.95rem}
 .tip{margin:.4rem 0 0;font-size:.9rem;color:var(--mut);border-top:1px dashed var(--line);padding-top:.4rem}

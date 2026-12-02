@@ -122,7 +122,7 @@
           var ni = $('.noimg', card);
           if (ni) $('[data-qv-media]', dlg).appendChild(ni.cloneNode(true));
         }
-        $('[data-qv-title]', dlg).textContent = $('h3', card).textContent;
+        $('[data-qv-title]', dlg).textContent = $('h2, h3', card).textContent;
         var rate = $('.rate', card), tip = $('.tip', card);
         $('[data-qv-rate]', dlg).innerHTML = rate ? rate.innerHTML : '';
         $('[data-qv-price]', dlg).innerHTML = $('.price', card).innerHTML;

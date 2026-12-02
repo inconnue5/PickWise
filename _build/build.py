@@ -76,6 +76,15 @@ def orders_txt(n):
 
 
 # ------------------------------------------------------------------ cards
+def small_img(u):
+    """AliExpress CDN serves a 480px WebP/AVIF copy when the size suffix is added (about 13KB instead of 275KB)."""
+    if "aliexpress-media.com" in u or "alicdn.com" in u:
+        for ext in (".jpg", ".png", ".jpeg"):
+            if u.lower().endswith(ext):
+                return u + "_480x480" + ext + "_.webp"
+    return u
+
+
 def card(p):
     c = CAT[p["category"]]
     price = float(p["price"])
@@ -84,8 +93,8 @@ def card(p):
     if old > price:
         badge = '<span class="badge">-%d%%</span>' % round((old - price) / old * 100)
     if p.get("image"):
-        img = ('<img src="%s" alt="%s" width="600" height="600" loading="lazy" referrerpolicy="no-referrer">'
-               % (esc(p["image"], True), esc(p["name"], True)))
+        img = ('<img src="%s" alt="%s" width="480" height="480" loading="lazy" referrerpolicy="no-referrer">'
+               % (esc(small_img(p["image"]), True), esc(p["name"], True)))
     else:
         img = '<span class="noimg" aria-hidden="true">%s</span>' % esc(p["name"][:1].upper())
     rate = ""
@@ -168,6 +177,10 @@ def sub_links(cat, current=None):
     return '<ul class="subnav">%s</ul>\n' % "".join(out) if out else ""
 
 
+def h2cards(grid):
+    return grid.replace("<h3>", "<h2>").replace("</h3>", "</h2>")
+
+
 def eager(grid):
     """First two product images load right away (helps the largest paint); the rest stay lazy."""
     return grid.replace(' loading="lazy"', ' fetchpriority="high"', 1).replace(' loading="lazy"', ' fetchpriority="high"', 1) \
@@ -188,7 +201,7 @@ def page_sub(cat, sub_key, label):
             '<a href="%s">%s</a> / %s</p>\n' % (href(cat["slug"]), esc(cat["name"]), esc(label)))
     out += "<h1>Women's %s</h1>\n<p class=\"lead\">%s</p>\n" % (esc(label), esc(facts(items, noun)))
     out += sub_links(cat, sub_key)
-    out += '<div class="grid">%s</div>\n' % eager("".join(card(p) for p in items))
+    out += '<div class="grid">%s</div>\n' % h2cards(eager("".join(card(p) for p in items)))
     out += ('<p class="more"><a href="%s">Back to all %s</a></p>\n' % (href(cat["slug"]), esc(cat["name"].lower())))
     out += "</div></main>\n" + footer()
     return out
@@ -233,7 +246,7 @@ def header(current, body_class):
         '<header class="site-header"><div class="wrap bar">\n'
         '<a class="logo" href="index.html" aria-label="PickWise home">%s<span>PickWise</span></a>\n'
         '%s\n'
-        '<a class="saved" href="shop.html?saved=1" aria-label="Saved items">%s<span data-saved-count>0</span></a>\n'
+        '<a class="saved" href="shop.html?saved=1">%s<span class="sr">Saved items:</span> <span data-saved-count>0</span></a>\n'
         '<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>\n'
         '<nav id="nav" class="nav" aria-label="Main">%s</nav>\n</div></header>\n'
     ) % (body_class, LOGO_SVG, search_form("hsearch", "h", "Search products"), HEART, links)
@@ -251,7 +264,7 @@ def footer():
         '<div class="qv-grid"><div class="qv-media" data-qv-media></div><div class="qv-body">'
         '<h2 id="qv-title" data-qv-title></h2><p class="rate" data-qv-rate></p><p class="price" data-qv-price></p>'
         '<p class="tip" data-qv-tip></p>'
-        '<p><a class="btn" data-qv-link target="_blank" rel="%s">View on AliExpress</a></p>'
+        '<p><a class="btn" data-qv-link href="https://www.aliexpress.com/" target="_blank" rel="%s">View on AliExpress</a></p>'
         '<p class="hint">Opens AliExpress in a new tab. Some links may earn us a commission.</p>'
         '</div></div></dialog>\n'
         '<script type="application/json" id="suggest-data">%s</script>\n'
@@ -342,7 +355,7 @@ def page_listing(slug, title, desc, h1, lead, chips, key, cat_keys, n_ph, cat=No
         out += '<p class="facts">%s</p>\n' % esc(facts([p for p in PRODUCTS if p["category"] in cat_keys], "finds"))
         out += sub_links(cat)
     out += '<div data-shop data-real="%d">\n' % n + toolbar(chips, key)
-    out += '<div class="grid" data-grid>%s</div>\n' % (eager(grid) if n else grid) + empty_msgs(n > 0) + "</div>\n"
+    out += '<div class="grid" data-grid>%s</div>\n' % (h2cards(eager(grid)) if n else grid) + empty_msgs(n > 0) + "</div>\n"
     out += "</div></main>\n" + footer()
     return out
 
