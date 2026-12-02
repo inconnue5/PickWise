@@ -1,133 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-  <url>
-    <loc>https://inconnue5.github.io/PickWise/</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
-    <image:image>
-      <image:loc>https://inconnue5.github.io/PickWise/images/home.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://inconnue5.github.io/PickWise/guides.html</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://inconnue5.github.io/PickWise/images/guides.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://inconnue5.github.io/PickWise/about.html</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-    <image:image>
-      <image:loc>https://inconnue5.github.io/PickWise/images/about.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://inconnue5.github.io/PickWise/contact.html</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-    <image:image>
-      <image:loc>https://inconnue5.github.io/PickWise/images/contact.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://inconnue5.github.io/PickWise/get-first-freelance-client-morocco.html</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://inconnue5.github.io/PickWise/images/get-first-freelance-client-morocco.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://inconnue5.github.io/PickWise/receive-upwork-payments-morocco.html</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://inconnue5.github.io/PickWise/images/receive-upwork-payments-morocco.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://inconnue5.github.io/PickWise/price-freelance-services-dirhams.html</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://inconnue5.github.io/PickWise/images/price-freelance-services-dirhams.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://inconnue5.github.io/PickWise/linkedin-tips-freelancers-morocco.html</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://inconnue5.github.io/PickWise/images/linkedin-tips-freelancers-morocco.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://inconnue5.github.io/PickWise/cold-email-template-freelancers-morocco.html</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://inconnue5.github.io/PickWise/images/cold-email-template-freelancers-morocco.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://inconnue5.github.io/PickWise/auto-entrepreneur-freelance-morocco-guide.html</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://inconnue5.github.io/PickWise/images/auto-entrepreneur-freelance-morocco-guide.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://inconnue5.github.io/PickWise/freelance-invoice-template-morocco.html</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://inconnue5.github.io/PickWise/images/freelance-invoice-template-morocco.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://inconnue5.github.io/PickWise/freelance-contract-checklist-morocco.html</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://inconnue5.github.io/PickWise/images/freelance-contract-checklist-morocco.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://inconnue5.github.io/PickWise/freelance-portfolio-website-moroccan-beginners.html</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://inconnue5.github.io/PickWise/images/freelance-portfolio-website-moroccan-beginners.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://inconnue5.github.io/PickWise/freelance-marketing-plan-beginners-morocco.html</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://inconnue5.github.io/PickWise/images/freelance-marketing-plan-beginners-morocco.png</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://inconnue5.github.io/PickWise/seo-case-study.html</loc>
-    <lastmod>2026-12-01</lastmod>
-  </url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://inconnue5.github.io/PickWise/</loc><lastmod>2026-12-02</lastmod></url>
+<url><loc>https://inconnue5.github.io/PickWise/beauty-health.html</loc><lastmod>2026-12-02</lastmod></url>
+<url><loc>https://inconnue5.github.io/PickWise/jewelry-accessories.html</loc><lastmod>2026-12-02</lastmod></url>
+<url><loc>https://inconnue5.github.io/PickWise/womens-clothing.html</loc><lastmod>2026-12-02</lastmod></url>
+<url><loc>https://inconnue5.github.io/PickWise/gold-plated-vs-sterling-silver-jewelry.html</loc><lastmod>2026-12-02</lastmod></url>
+<url><loc>https://inconnue5.github.io/PickWise/aliexpress-size-chart-guide.html</loc><lastmod>2026-12-02</lastmod></url>
+<url><loc>https://inconnue5.github.io/PickWise/check-beauty-product-listing.html</loc><lastmod>2026-12-02</lastmod></url>
+<url><loc>https://inconnue5.github.io/PickWise/guides.html</loc><lastmod>2026-12-02</lastmod></url>
+<url><loc>https://inconnue5.github.io/PickWise/how-we-pick.html</loc><lastmod>2026-12-02</lastmod></url>
+<url><loc>https://inconnue5.github.io/PickWise/affiliate-disclosure.html</loc><lastmod>2026-12-02</lastmod></url>
+<url><loc>https://inconnue5.github.io/PickWise/about.html</loc><lastmod>2026-12-02</lastmod></url>
+<url><loc>https://inconnue5.github.io/PickWise/contact.html</loc><lastmod>2026-12-02</lastmod></url>
+<url><loc>https://inconnue5.github.io/PickWise/seo-case-study.html</loc><lastmod>2026-12-02</lastmod></url>
+<url><loc>https://inconnue5.github.io/PickWise/seo-case-study.html</loc><lastmod>2026-12-02</lastmod></url>
 </urlset>
