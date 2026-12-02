@@ -213,7 +213,7 @@ def head(title, desc, slug, extra_ld=(), robots=None, og="website"):
     r = '<meta name="robots" content="%s">\n' % robots if robots else ""
     return (
         '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
-        '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="msvalidate.01" content="B39FB86EE3E1B5398765DF6664D5F06F">\n'
         '<meta name="theme-color" content="#FFFDFB">\n'
         "<title>%s</title>\n<meta name=\"description\" content=\"%s\">\n%s"
         '<link rel="canonical" href="%s">\n'
