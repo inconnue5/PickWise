@@ -21,10 +21,10 @@ CATS = [
          subs=[("necklaces", "Necklaces"), ("rings", "Rings"), ("earrings", "Earrings"), ("bracelets", "Bracelets")]),
     dict(key="clothing", slug="womens-clothing", name="Women's Clothing", cls="clothing",
          title="Women's Clothing Finds Online | PickWise",
-         desc="Browse dresses, tops, sets and knitwear for women, each with a short fit tip and a link to the AliExpress listing.",
-         lead="Dresses, tops, sets and knitwear.",
-         blurb="Dresses, tops, sets and knitwear",
-         subs=[("dresses", "Dresses"), ("tops", "Tops"), ("sets", "Sets"), ("knitwear", "Knitwear")]),
+         desc="Browse dresses, tops, sets, knitwear, skirts and activewear for women, each with a short fit tip and a link to the AliExpress listing.",
+         lead="Dresses, tops, sets, knitwear, skirts and activewear.",
+         blurb="Dresses, tops, sets, skirts and activewear",
+         subs=[("dresses", "Dresses"), ("tops", "Tops"), ("sets", "Sets"), ("knitwear", "Knitwear"), ("skirts", "Skirts"), ("activewear", "Activewear")]),
 ]
 
 HOME = dict(
