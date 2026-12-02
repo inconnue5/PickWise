@@ -168,3 +168,11 @@ code{background:var(--soft);padding:.05rem .3rem;border-radius:4px}
 /* touch targets */
 .chip,.menu-btn,.saved,.hsearch button,.hero-search button{min-height:44px}
 @media(max-width:899px){.nav a{min-height:44px;display:flex;align-items:center}}
+/* crawlable sub-category links, facts line, bigger touch targets */
+.facts{max-width:62ch;color:var(--mut);margin:.2rem 0 .8rem}
+.subnav{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;margin:.4rem 0 1rem;padding:0}
+.subnav a,.subnav span{display:inline-flex;align-items:center;min-height:44px;padding:0 1rem;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);text-decoration:none;font-size:.95rem}
+.subnav a:hover{border-color:var(--ink)}.subnav span{background:var(--ink);color:#fff;border-color:var(--ink)}
+.more{margin:1.6rem 0}.more a{display:inline-block;padding:.7rem 0}
+.crumbs a{display:inline-block;padding:.65rem .15rem}
+.tools select,.tools input,.clear{min-height:44px}.clear{padding:0 .6rem}

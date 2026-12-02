@@ -35,13 +35,27 @@ def load_products():
 
 PRODUCTS = load_products()
 
+
+def asset_ver():
+    import hashlib
+    h = hashlib.md5()
+    for n in ("styles.css", "script.js"):
+        with open(os.path.join(ROOT, n), "rb") as f:
+            h.update(f.read())
+    return h.hexdigest()[:8]
+
+
+VER = asset_ver()
+
 # search suggestions: categories first, then subcategories
 SUGG = []
 for _c in CATS:
     SUGG.append({"l": _c["name"], "h": _c["slug"] + ".html", "i": "Category"})
 for _c in CATS:
     for _v, _l in _c["subs"]:
-        SUGG.append({"l": _l, "h": "%s.html?sub=%s" % (_c["slug"], _v), "i": "in " + _c["name"]})
+        SUGG.append({"l": _l, "h": ("%s.html" % _v) if any(
+            q["category"] == _c["key"] and q["sub"] == _v for q in PRODUCTS) else "%s.html?sub=%s" % (_c["slug"], _v),
+            "i": "in " + _c["name"]})
 SUGG.append({"l": "Saved items", "h": "shop.html?saved=1", "i": "Your wishlist"})
 
 
@@ -121,6 +135,65 @@ def cards_for(cat_keys, n_placeholders):
     return placeholders(cat_keys, n_placeholders), 0
 
 
+
+
+# ------------------------------------------------------------------ facts + sub pages
+def sub_items(cat_key, sub_key):
+    return [p for p in PRODUCTS if p["category"] == cat_key and p["sub"] == sub_key]
+
+
+def facts(items, noun):
+    """Plain sentence built only from the product data: count, price range, rating range."""
+    prices = [float(p["price"]) for p in items]
+    rates = [float(p["rating"]) for p in items if p.get("rating")]
+    if len(items) == 1:
+        t = "1 pick in %s at $%.2f" % (noun, prices[0])
+    else:
+        t = "%d %s from $%.2f to $%.2f" % (len(items), noun, min(prices), max(prices))
+    if rates:
+        t += ", rated %.1f or higher" % min(rates) if len(items) > 1 else ", rated %.1f" % rates[0]
+    return t + " on AliExpress. Prices are list prices in USD when last checked, and each item has a short tip."
+
+
+def sub_links(cat, current=None):
+    out = []
+    for v, l in cat["subs"]:
+        n = len(sub_items(cat["key"], v))
+        if not n:
+            continue
+        if v == current:
+            out.append('<li><span aria-current="page">%s (%d)</span></li>' % (esc(l), n))
+        else:
+            out.append('<li><a href="%s.html">%s (%d)</a></li>' % (v, esc(l), n))
+    return '<ul class="subnav">%s</ul>\n' % "".join(out) if out else ""
+
+
+def eager(grid):
+    """First two product images load right away (helps the largest paint); the rest stay lazy."""
+    return grid.replace(' loading="lazy"', ' fetchpriority="high"', 1).replace(' loading="lazy"', ' fetchpriority="high"', 1) \
+        if grid.count(' loading="lazy"') > 2 else grid
+
+
+def page_sub(cat, sub_key, label):
+    items = sub_items(cat["key"], sub_key)
+    noun = ("women's " + label.lower())
+    title = "Women's %s: %d Pick%s | PickWise" % (label, len(items), "" if len(items) == 1 else "s")
+    desc = facts(items, noun)[:158]
+    if len(facts(items, noun)) > 158:
+        desc = facts(items, noun)[:155].rsplit(" ", 1)[0] + "..."
+    robots = None if len(items) >= 2 else "noindex,follow"
+    trail = [("Home", BASE), (cat["name"], url(cat["slug"])), (label, BASE + sub_key + ".html")]
+    out = head(title, desc, sub_key, [breadcrumb_ld(trail)], robots) + header(cat["slug"], "cat-%s" % cat["cls"])
+    out += ('<main id="main"><div class="wrap">\n<p class="crumbs"><a href="index.html">Home</a> / '
+            '<a href="%s">%s</a> / %s</p>\n' % (href(cat["slug"]), esc(cat["name"]), esc(label)))
+    out += "<h1>Women's %s</h1>\n<p class=\"lead\">%s</p>\n" % (esc(label), esc(facts(items, noun)))
+    out += sub_links(cat, sub_key)
+    out += '<div class="grid">%s</div>\n' % eager("".join(card(p) for p in items))
+    out += ('<p class="more"><a href="%s">Back to all %s</a></p>\n' % (href(cat["slug"]), esc(cat["name"].lower())))
+    out += "</div></main>\n" + footer()
+    return out
+
+
 # ------------------------------------------------------------------ page parts
 def head(title, desc, slug, extra_ld=(), robots=None, og="website"):
     cu = url(slug)
@@ -133,10 +206,10 @@ def head(title, desc, slug, extra_ld=(), robots=None, og="website"):
         '<link rel="canonical" href="%s">\n'
         '<meta property="og:type" content="%s">\n<meta property="og:site_name" content="PickWise">\n'
         '<meta property="og:title" content="%s">\n<meta property="og:description" content="%s">\n'
-        '<meta property="og:url" content="%s">\n<meta name="twitter:card" content="summary">\n'
+        '<meta property="og:url" content="%s">\n<meta property="og:image" content="%s">\n<meta name="twitter:card" content="summary_large_image">\n'
         '<link rel="icon" href="favicon.svg" type="image/svg+xml">\n'
-        '<link rel="stylesheet" href="styles.css">\n%s</head>\n'
-    ) % (esc(title), esc(desc, True), r, cu, og, esc(title, True), esc(desc, True), cu,
+        '<link rel="stylesheet" href="styles.css?v=%s">\n%s</head>\n'
+    ) % (esc(title), esc(desc, True), r, cu, og, esc(title, True), esc(desc, True), cu, BASE + "og.png", VER,
          "".join(x + "\n" for x in extra_ld))
 
 
@@ -182,8 +255,8 @@ def footer():
         '<p class="hint">Opens AliExpress in a new tab. Some links may earn us a commission.</p>'
         '</div></div></dialog>\n'
         '<script type="application/json" id="suggest-data">%s</script>\n'
-        '<script src="script.js" defer></script>\n</body>\n</html>\n'
-    ) % (REL, json.dumps(SUGG, ensure_ascii=False).replace("</", "<\\/"))
+        '<script src="script.js?v=%s" defer></script>\n</body>\n</html>\n'
+    ) % (REL, json.dumps(SUGG, ensure_ascii=False).replace("</", "<\\/"), VER)
 
 
 def breadcrumb_ld(trail):
@@ -215,6 +288,16 @@ def empty_msgs(has_products):
 
 
 # ------------------------------------------------------------------ pages
+def types_html():
+    out = []
+    for c in CATS:
+        for v, l in c["subs"]:
+            n = len(sub_items(c["key"], v))
+            if n >= 2:
+                out.append('<li><a href="%s.html">%s (%d)</a></li>' % (v, esc(l), n))
+    return '<ul class="subnav">%s</ul>' % "".join(out)
+
+
 def page_home():
     row, n = cards_for([c["key"] for c in CATS], 8)
     if n:
@@ -234,10 +317,11 @@ def page_home():
         "<h1>%s</h1>\n<p class=\"lead\">%s</p>\n%s\n<p class=\"quick\">Browse: %s</p>\n</div>\n"
         '<div class="scene" aria-hidden="true">%s</div>\n</section>\n'
         '<section aria-labelledby="cats"><h2 id="cats" class="sec">Shop by category</h2><div class="tiles">%s</div></section>\n'
+        '<section aria-labelledby="types"><h2 id="types" class="sec">Shop by type</h2>%s</section>\n'
         '<section aria-labelledby="new"><h2 id="new" class="sec">New arrivals</h2><div class="row">%s</div></section>\n'
         '<ul class="trust">%s</ul>\n</div></main>\n'
     ) % (esc(HOME["h1"]), esc(HOME["lead"]), search_form("hero-search", "hero", "Search dresses, rings, makeup..."),
-         quick, cube, tiles, row, trust)
+         quick, cube, tiles, types_html(), row, trust)
     ld_site = ld({"@context": "https://schema.org", "@type": "WebSite", "name": "PickWise", "url": BASE,
                   "inLanguage": "en", "description": HOME["desc"],
                   "potentialAction": {"@type": "SearchAction", "target": BASE + "shop.html?q={search_term_string}",
@@ -254,13 +338,17 @@ def page_listing(slug, title, desc, h1, lead, chips, key, cat_keys, n_ph, cat=No
     out += '<main id="main"><div class="wrap">\n<p class="crumbs"><a href="index.html">Home</a> / %s</p>\n' % esc(
         cat["name"] if cat else "All products")
     out += "<h1>%s</h1>\n<p class=\"lead\">%s</p>\n" % (esc(h1), esc(lead))
+    if n and cat:
+        out += '<p class="facts">%s</p>\n' % esc(facts([p for p in PRODUCTS if p["category"] in cat_keys], "finds"))
+        out += sub_links(cat)
     out += '<div data-shop data-real="%d">\n' % n + toolbar(chips, key)
-    out += '<div class="grid" data-grid>%s</div>\n' % grid + empty_msgs(n > 0) + "</div>\n"
+    out += '<div class="grid" data-grid>%s</div>\n' % (eager(grid) if n else grid) + empty_msgs(n > 0) + "</div>\n"
     out += "</div></main>\n" + footer()
     return out
 
 
 def page_info(d, study=False):
+    robots = "noindex,follow" if study else None
     trail = [("Home", BASE), (d["h1"] if len(d["h1"]) < 40 else "SEO case study", url(d["slug"]))]
     extra = [breadcrumb_ld(trail)]
     if study:
@@ -269,7 +357,7 @@ def page_info(d, study=False):
                          "datePublished": d["published"], "dateModified": d["updated"],
                          "author": {"@type": "Person", "name": "Amine Boubker"},
                          "publisher": {"@type": "Organization", "name": "PickWise", "url": BASE}}))
-    out = head(d["title"], d["desc"], d["slug"], extra, og="article" if study else "website")
+    out = head(d["title"], d["desc"], d["slug"], extra, robots, og="article" if study else "website")
     out += header(d["slug"], "")
     out += '<main id="main"><div class="wrap prose-page">\n<p class="crumbs"><a href="index.html">Home</a> / %s</p>\n' % esc(
         trail[1][0])
@@ -311,8 +399,9 @@ def page_404():
 
 
 def sitemap():
-    slugs = ["index"] + [c["slug"] for c in CATS if any(p["category"] == c["key"] for p in PRODUCTS)] + \
-            [d["slug"] for d in INFO] + [CASE_STUDY["slug"]]
+    subs = [v for c in CATS for v, _l in c["subs"] if len(sub_items(c["key"], v)) >= 2]
+    slugs = ["index"] + [c["slug"] for c in CATS if any(p["category"] == c["key"] for p in PRODUCTS)] + subs + \
+            [d["slug"] for d in INFO]
     body = "".join("<url><loc>%s</loc><lastmod>%s</lastmod></url>\n" % (url(s), DATE) for s in slugs)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             + body + "</urlset>\n")
@@ -328,6 +417,10 @@ if __name__ == "__main__":
     for c in CATS:
         write(c["slug"] + ".html", page_listing(c["slug"], c["title"], c["desc"], c["name"], c["lead"],
                                                 list(c["subs"]), "sub", [c["key"]], 8, c))
+    for c in CATS:
+        for v, l in c["subs"]:
+            if sub_items(c["key"], v):
+                write(v + ".html", page_sub(c, v, l))
     write("shop.html", page_listing("shop", SHOP["title"], SHOP["desc"], SHOP["h1"], SHOP["lead"],
                                     [(c["key"], c["name"]) for c in CATS], "cat", [c["key"] for c in CATS], 12))
     for d in INFO:
