@@ -1,0 +1,16 @@
+[
+  {
+    "id": "example-1",
+    "name": "Example product name",
+    "category": "jewelry",
+    "sub": "necklaces",
+    "image": "https://example.com/photo.jpg",
+    "price": 9.99,
+    "old_price": 14.99,
+    "rating": 4.7,
+    "orders": 1200,
+    "tip": "One short line for women shoppers, for example a size or care note.",
+    "url": "https://www.aliexpress.com/item/0000000000.html",
+    "added": "2026-12-02"
+  }
+]
