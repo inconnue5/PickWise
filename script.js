@@ -194,14 +194,17 @@
 
   function syncUrl() {
     if (!window.history || !history.replaceState) return;
-    var p = new URLSearchParams();
+    var p = new URLSearchParams(location.search);
+    ['q', 'cat', 'sort', 'price', 'saved'].forEach(function (k) { p.delete(k); });
     if (state.q) p.set('q', state.q);
     if (state.chip) p.set('cat', state.chip);
     if (state.sort !== 'new') p.set('sort', state.sort);
     if (state.price) p.set('price', state.price);
     if (onlySaved) p.set('saved', '1');
     var str = p.toString();
-    try { history.replaceState(null, '', location.pathname + (str ? '?' + str : '')); } catch (e) { /* ignore */ }
+    var next = location.pathname + (str ? '?' + str : '') + location.hash;
+    if (next === location.pathname + location.search + location.hash) return;
+    try { history.replaceState(null, '', next); } catch (e) { /* ignore */ }
   }
 
   var h1 = $('[data-h1]'), lead = $('[data-lead]');
