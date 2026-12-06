@@ -3,7 +3,7 @@
 import html, json, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from content import SITE, BASE, DATE, CATS, HOME, SHOP, INFO, CASE_STUDY
+from content import SITE, BASE, DATE, CATS, HOME, SHOP, INFO, CASE_STUDY, SEO
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -212,12 +212,17 @@ def page_sub(cat, sub_key, label):
     items = sub_items(cat["key"], sub_key)
     noun = "women's " + label.lower()
     tl = tcase(label)
-    title = "Women's %s: %d Pick%s | PickWise" % (tl, len(items), "" if len(items) == 1 else "s")
     f = facts(items, noun)
-    desc = f if len(f) <= 158 else f[:155].rsplit(" ", 1)[0] + "..."
+    if sub_key in SEO:
+        title, desc = SEO[sub_key]
+    else:
+        title = "Women's %s: %d Pick%s | PickWise" % (tl, len(items), "" if len(items) == 1 else "s")
+        desc = f if len(f) <= 158 else f[:155].rsplit(" ", 1)[0] + "..."
     robots = None if len(items) >= 2 else "noindex,follow"
     trail = [("Home", BASE), (cat["name"], url(cat["slug"])), (label, BASE + sub_key + ".html")]
-    out = head(title, desc, sub_key, [breadcrumb_ld(trail)], robots) + header(sub_key, "cat-%s" % cat["cls"], cat["key"])
+    img = next((p["image"] for p in items if p.get("image")), None)
+    out = head(title, desc, sub_key, [breadcrumb_ld(trail)], robots, img=img, pre=True) + \
+        header(sub_key, "cat-%s" % cat["cls"], cat["key"])
     out += ('<main id="main"><div class="wrap">\n<p class="crumbs"><a href="index.html">Home</a> / '
             '<a href="%s">%s</a> / %s</p>\n' % (href(cat["slug"]), esc(cat["name"]), esc(label)))
     out += "<h1>Women's %s</h1>\n<p class=\"lead\">%s for women from AliExpress, each with a short tip.</p>\n" % (
@@ -233,9 +238,10 @@ def page_sub(cat, sub_key, label):
 
 
 # ------------------------------------------------------------------ page parts
-def head(title, desc, slug, extra_ld=(), robots=None, og="website"):
+def head(title, desc, slug, extra_ld=(), robots=None, og="website", img=None, pre=False):
     cu = url(slug)
     r = '<meta name="robots" content="%s">\n' % robots if robots else ""
+    pc = '<link rel="preconnect" href="https://ae-pic-a1.aliexpress-media.com">\n' if pre else ""
     return (
         '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="msvalidate.01" content="B39FB86EE3E1B5398765DF6664D5F06F">\n'
@@ -245,10 +251,10 @@ def head(title, desc, slug, extra_ld=(), robots=None, og="website"):
         '<meta property="og:type" content="%s">\n<meta property="og:site_name" content="PickWise">\n'
         '<meta property="og:title" content="%s">\n<meta property="og:description" content="%s">\n'
         '<meta property="og:url" content="%s">\n<meta property="og:image" content="%s">\n<meta name="twitter:card" content="summary_large_image">\n'
-        '<link rel="icon" href="favicon.svg" type="image/svg+xml">\n'
+        '<link rel="icon" href="favicon.svg" type="image/svg+xml">\n%s'
         '<link rel="stylesheet" href="styles.css?v=%s">\n%s</head>\n'
-    ) % (esc(title), esc(desc, True), r, cu, og, esc(title, True), esc(desc, True), cu, BASE + "og.png", VER,
-         "".join(x + "\n" for x in extra_ld))
+    ) % (esc(title), esc(desc, True), r, cu, og, esc(title, True), esc(desc, True), cu, esc(img or BASE + "og.png", True),
+         pc, VER, "".join(x + "\n" for x in extra_ld))
 
 
 def search_form(cls, uid, placeholder_text):
@@ -390,7 +396,7 @@ def page_home():
                   "inLanguage": "en", "description": HOME["desc"],
                   "potentialAction": {"@type": "SearchAction", "target": BASE + "shop.html?q={search_term_string}",
                                      "query-input": "required name=search_term_string"}})
-    return head(HOME["title"], HOME["desc"], "index", [ld_site]) + header(None, "home") + body + footer()
+    return head(HOME["title"], HOME["desc"], "index", [ld_site], pre=True) + header(None, "home") + body + footer()
 
 
 def page_listing(slug, title, desc, h1, lead, chips, key, cat_keys, n_ph, cat=None):
@@ -398,7 +404,9 @@ def page_listing(slug, title, desc, h1, lead, chips, key, cat_keys, n_ph, cat=No
     robots = "noindex,follow" if (n == 0 or slug == "shop") else None
     trail = [("Home", BASE)] + ([(cat["name"], url(cat["slug"]))] if cat else [("All products", url("shop"))])
     body_class = ("cat-%s" % cat["cls"]) if cat else ""
-    out = head(title, desc, slug, [breadcrumb_ld(trail)], robots) + header(slug, body_class, cat["key"] if cat else None)
+    img = next((p["image"] for p in PRODUCTS if p["category"] in cat_keys and p.get("image")), None) if cat else None
+    out = head(title, desc, slug, [breadcrumb_ld(trail)], robots, img=img, pre=n > 0) + \
+        header(slug, body_class, cat["key"] if cat else None)
     out += '<main id="main"><div class="wrap">\n<p class="crumbs"><a href="index.html">Home</a> / %s</p>\n' % esc(
         cat["name"] if cat else "All products")
     out += "<h1 data-h1>%s</h1>\n<p class=\"lead\" data-lead>%s</p>\n" % (esc(h1), esc(lead))
