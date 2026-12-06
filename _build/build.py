@@ -13,6 +13,12 @@ CAT = {c["key"]: c for c in CATS}
 HEART_D = ("M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 5 6 5c2 0 3.4 1 4 2.2h4C14.6 6 16 5 18 5c3.3 0 5.1 3.4 3.6 6.8"
            "C19.5 16.4 12 21 12 21z")
 HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="%s"/></svg>' % HEART_D
+EYE = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/>'
+       '<circle cx="12" cy="12" r="3"/></svg>')
+SORT_OPTS = [("new", "Newest first"), ("low", "Price: low to high"), ("high", "Price: high to low"),
+             ("rated", "Top rated"), ("sold", "Most sold")]
+PRICE_OPTS = [("", "Any price"), ("0-5", "Under $5"), ("5-10", "$5 to $10"), ("10-20", "$10 to $20"),
+              ("20-", "$20 and up")]
 
 # Logo: an isometric cube. Three faces = the three categories (rose, brass, blue); the heart is "saved".
 FAVICON = (
@@ -93,7 +99,7 @@ def card(p):
     if old > price:
         badge = '<span class="badge">-%d%%</span>' % round((old - price) / old * 100)
     if p.get("image"):
-        img = ('<img src="%s" alt="%s" width="480" height="480" loading="lazy" referrerpolicy="no-referrer">'
+        img = ('<img src="%s" alt="%s" width="480" height="480" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
                % (esc(small_img(p["image"]), True), esc(p["name"], True)))
     else:
         img = '<span class="noimg" aria-hidden="true">%s</span>' % esc(p["name"][:1].upper())
@@ -109,14 +115,14 @@ def card(p):
     n = esc(p["name"], True)
     return (
         '<article class="card cat-%s" data-id="%s" data-cat="%s" data-sub="%s" data-name="%s" data-price="%.2f" '
-        'data-rating="%s" data-added="%s">'
+        'data-rating="%s" data-orders="%d" data-added="%s">'
         '<div class="media"><a %s aria-label="%s on AliExpress">%s</a>%s'
         '<button class="heart" type="button" aria-pressed="false" aria-label="Save %s" data-save="%s">%s</button>'
-        '<button class="qv" type="button" data-qv aria-label="Quick view: %s">Quick view</button></div>'
+        '<button class="qv" type="button" data-qv aria-label="Quick view: %s">%s<span>Quick view</span></button></div>'
         '<div class="body"><h3><a %s>%s</a></h3>%s<p class="price">%s</p>%s</div></article>'
     ) % (c["cls"], esc(str(p["id"]), True), p["category"], p["sub"], esc(p["name"].lower(), True), price,
-         p.get("rating", 0), p.get("added", ""), link, n, img, badge,
-         n, esc(str(p["id"]), True), HEART, n, link, esc(p["name"]), rate, price_html, tip)
+         p.get("rating", 0), int(p.get("orders") or 0), p.get("added", ""), link, n, img, badge,
+         n, esc(str(p["id"]), True), HEART, n, EYE, link, esc(p["name"]), rate, price_html, tip)
 
 
 def placeholder(cat_key, sub_label):
@@ -177,6 +183,21 @@ def sub_links(cat, current=None):
     return '<ul class="subnav">%s</ul>\n' % "".join(out) if out else ""
 
 
+def type_row(cat, current=None):
+    """One row of type links that scrolls sideways on phones. Links, so every type page stays crawlable."""
+    out = ['<li><a href="%s"%s>All</a></li>' % (href(cat["slug"]), ' aria-current="page"' if current is None else "")]
+    for v, l in cat["subs"]:
+        n = len(sub_items(cat["key"], v))
+        if n:
+            out.append('<li><a href="%s.html"%s>%s <span>%d</span></a></li>'
+                       % (v, ' aria-current="page"' if v == current else "", esc(l), n))
+    return '<nav class="types" aria-label="%s types"><ul>%s</ul></nav>\n' % (esc(cat["name"], True), "".join(out))
+
+
+def tcase(label):
+    return " ".join(w[:1].upper() + w[1:] for w in label.split())
+
+
 def h2cards(grid):
     return grid.replace("<h3>", "<h2>").replace("</h3>", "</h2>")
 
@@ -189,19 +210,23 @@ def eager(grid):
 
 def page_sub(cat, sub_key, label):
     items = sub_items(cat["key"], sub_key)
-    noun = ("women's " + label.lower())
-    title = "Women's %s: %d Pick%s | PickWise" % (label, len(items), "" if len(items) == 1 else "s")
-    desc = facts(items, noun)[:158]
-    if len(facts(items, noun)) > 158:
-        desc = facts(items, noun)[:155].rsplit(" ", 1)[0] + "..."
+    noun = "women's " + label.lower()
+    tl = tcase(label)
+    title = "Women's %s: %d Pick%s | PickWise" % (tl, len(items), "" if len(items) == 1 else "s")
+    f = facts(items, noun)
+    desc = f if len(f) <= 158 else f[:155].rsplit(" ", 1)[0] + "..."
     robots = None if len(items) >= 2 else "noindex,follow"
     trail = [("Home", BASE), (cat["name"], url(cat["slug"])), (label, BASE + sub_key + ".html")]
-    out = head(title, desc, sub_key, [breadcrumb_ld(trail)], robots) + header(cat["slug"], "cat-%s" % cat["cls"])
+    out = head(title, desc, sub_key, [breadcrumb_ld(trail)], robots) + header(sub_key, "cat-%s" % cat["cls"], cat["key"])
     out += ('<main id="main"><div class="wrap">\n<p class="crumbs"><a href="index.html">Home</a> / '
             '<a href="%s">%s</a> / %s</p>\n' % (href(cat["slug"]), esc(cat["name"]), esc(label)))
-    out += "<h1>Women's %s</h1>\n<p class=\"lead\">%s</p>\n" % (esc(label), esc(facts(items, noun)))
-    out += sub_links(cat, sub_key)
-    out += '<div class="grid">%s</div>\n' % h2cards(eager("".join(card(p) for p in items)))
+    out += "<h1>Women's %s</h1>\n<p class=\"lead\">%s for women from AliExpress, each with a short tip.</p>\n" % (
+        esc(tl), esc(label))
+    out += type_row(cat, sub_key)
+    out += '<div data-shop data-real="%d">\n' % len(items) + toolbar()
+    out += '<div class="grid" data-grid>%s</div>\n' % h2cards(eager("".join(card(p) for p in items)))
+    out += empty_msgs(True) + "</div>\n"
+    out += '<p class="facts">%s</p>\n' % esc(f)
     out += ('<p class="more"><a href="%s">Back to all %s</a></p>\n' % (href(cat["slug"]), esc(cat["name"].lower())))
     out += "</div></main>\n" + footer()
     return out
@@ -237,10 +262,21 @@ def search_form(cls, uid, placeholder_text):
     ) % (cls, uid, uid, esc(placeholder_text, True), uid, uid)
 
 
-def header(current, body_class):
-    nav = [("shop", "All products")] + [(c["slug"], c["name"]) for c in CATS]
-    links = "".join('<a href="%s"%s>%s</a>' % (href(s), ' aria-current="page"' if s == current else "", esc(n))
-                    for s, n in nav)
+def header(current, body_class, current_cat=None):
+    items = ['<li><a class="top" href="shop.html"%s>All products</a></li>'
+             % (' aria-current="page"' if current == "shop" else "")]
+    for c in CATS:
+        dd = "".join('<li><a href="%s.html"%s>%s <span>%d</span></a></li>'
+                     % (v, ' aria-current="page"' if v == current else "", esc(l), len(sub_items(c["key"], v)))
+                     for v, l in c["subs"] if sub_items(c["key"], v))
+        dd += '<li class="dd-all"><a href="%s">Shop all %s</a></li>' % (href(c["slug"]), esc(c["name"]))
+        items.append(
+            '<li class="has-dd"><a class="top%s" href="%s"%s>%s</a>'
+            '<button class="dd-btn" type="button" aria-expanded="false" aria-controls="dd-%s">'
+            '<span class="sr">%s types</span></button><ul class="dd" id="dd-%s">%s</ul></li>'
+            % (" cur" if current_cat == c["key"] else "", href(c["slug"]),
+               ' aria-current="page"' if current == c["slug"] else "", esc(c["name"]),
+               c["key"], esc(c["name"]), c["key"], dd))
     return (
         '<body class="%s">\n<a class="skip" href="#main">Skip to content</a>\n'
         '<header class="site-header"><div class="wrap bar">\n'
@@ -248,8 +284,9 @@ def header(current, body_class):
         '%s\n'
         '<a class="saved" href="shop.html?saved=1">%s<span class="sr">Saved items:</span> <span data-saved-count>0</span></a>\n'
         '<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>\n'
-        '<nav id="nav" class="nav" aria-label="Main">%s</nav>\n</div></header>\n'
-    ) % (body_class, LOGO_SVG, search_form("hsearch", "h", "Search products"), HEART, links)
+        '</div>\n<div class="navrow"><div class="wrap"><nav id="nav" class="nav" aria-label="Main">'
+        '<ul class="menu">%s</ul></nav></div></div>\n</header>\n'
+    ) % (body_class, LOGO_SVG, search_form("hsearch", "h", "Search products"), HEART, "".join(items))
 
 
 def footer():
@@ -278,26 +315,27 @@ def breadcrumb_ld(trail):
                                    for i, (n, u) in enumerate(trail)]})
 
 
-def toolbar(chips, key):
-    chip_html = '<button type="button" class="chip" data-chip="" aria-pressed="true">All</button>' + "".join(
-        '<button type="button" class="chip" data-chip="%s" aria-pressed="false">%s</button>' % (v, esc(l))
-        for v, l in chips)
+def toolbar(chips=None, key="cat"):
+    chip_html = ""
+    if chips:
+        chip_html = ('<div class="chips-row" role="group" aria-label="Filter by category">'
+                     '<button type="button" class="chip" data-chip="" aria-pressed="true">All</button>' + "".join(
+                         '<button type="button" class="chip" data-chip="%s" aria-pressed="false">%s</button>' % (v, esc(l))
+                         for v, l in chips) + '</div>\n')
+    opts = lambda o: "".join('<option value="%s">%s</option>' % (v, esc(l)) for v, l in o)
     return (
-        '<div class="toolbar" data-key="%s">\n<div class="chips-row" role="group" aria-label="Filter">%s</div>\n'
-        '<div class="tools"><label>Sort <select data-sort>'
-        '<option value="new">Newest</option><option value="low">Price: low to high</option>'
-        '<option value="high">Price: high to low</option><option value="rated">Top rated</option></select></label>'
-        '<label>Min $ <input type="number" min="0" step="1" inputmode="decimal" data-min></label>'
-        '<label>Max $ <input type="number" min="0" step="1" inputmode="decimal" data-max></label>'
-        '<button type="button" class="clear" data-clear>Clear</button></div>\n'
+        '<div class="toolbar" data-key="%s">\n%s<div class="tools">'
+        '<label class="sel"><span class="sr">Sort by</span><select data-sort>%s</select></label>'
+        '<label class="sel"><span class="sr">Price</span><select data-price>%s</select></label>'
+        '<button type="button" class="clear" data-clear hidden>Clear</button></div>\n'
         '<p class="count" data-count aria-live="polite"></p>\n</div>\n'
-    ) % (key, chip_html)
+    ) % (key, chip_html, opts(SORT_OPTS), opts(PRICE_OPTS))
 
 
 def empty_msgs(has_products):
-    msg = "No products match. Try clearing the filters." if has_products else \
+    msg = "No products match. Try another price or clear the filters." if has_products else \
         "New arrivals are on the way. Save this page and check back soon."
-    return '<p class="empty" data-empty hidden>%s</p>\n' % msg
+    return '<p class="empty" data-empty data-default="%s" hidden>%s</p>\n' % (esc(msg, True), esc(msg))
 
 
 # ------------------------------------------------------------------ pages
@@ -311,30 +349,43 @@ def types_html():
     return '<ul class="subnav">%s</ul>' % "".join(out)
 
 
+def mix(items, n):
+    """Newest first, taking turns between categories so one type does not fill the grid."""
+    by = {}
+    for p in items:
+        by.setdefault(p["category"], []).append(p)
+    out = []
+    while len(out) < n and any(by.values()):
+        for c in CATS:
+            if by.get(c["key"]) and len(out) < n:
+                out.append(by[c["key"]].pop(0))
+    return out
+
+
 def page_home():
-    row, n = cards_for([c["key"] for c in CATS], 8)
-    if n:
-        row = "".join(card(p) for p in PRODUCTS[:8])
+    picks = mix(PRODUCTS, 8)
+    grid = eager("".join(card(p) for p in picks)) if picks else placeholders([c["key"] for c in CATS], 8)
     tiles = "".join(
         '<a class="tile3d t-%s" href="%s"><span class="tile-in"><strong>%s</strong><span>%s</span>'
         '<em>Shop %s</em></span></a>' % (c["cls"], href(c["slug"]), esc(c["name"]), esc(c["blurb"]),
                                          esc(c["name"].split(" ")[0].lower()))
         for c in CATS)
     trust = "".join("<li><strong>%s</strong><span>%s</span></li>" % (esc(a), esc(b)) for a, b in HOME["trust"])
-    quick = "".join('<a href="%s">%s</a>' % (href(c["slug"]), esc(c["name"])) for c in CATS)
+    quick = " ".join('<a href="%s">%s</a>' % (href(c["slug"]), esc(c["name"])) for c in CATS)
     cube = ('<div class="cube-wrap"><div class="cube">'
             '<i class="a">Beauty</i><i class="b">Jewelry</i><i class="c">Clothing</i>'
             '<i class="d">Picked</i><i class="e"></i><i class="f"></i></div></div>')
     body = (
         '<main id="main"><div class="wrap">\n<section class="hero" data-hero>\n<div class="hero-copy">\n'
-        "<h1>%s</h1>\n<p class=\"lead\">%s</p>\n%s\n<p class=\"quick\">Browse: %s</p>\n</div>\n"
+        "<h1>%s</h1>\n<p class=\"lead\">%s</p>\n%s\n<p class=\"quick\"><span>Browse:</span> %s</p>\n</div>\n"
         '<div class="scene" aria-hidden="true">%s</div>\n</section>\n'
+        '<section aria-labelledby="new"><h2 id="new" class="sec">New arrivals</h2><div class="grid">%s</div>\n'
+        '<p class="more"><a href="shop.html">See all %d products</a></p></section>\n'
         '<section aria-labelledby="cats"><h2 id="cats" class="sec">Shop by category</h2><div class="tiles">%s</div></section>\n'
         '<section aria-labelledby="types"><h2 id="types" class="sec">Shop by type</h2>%s</section>\n'
-        '<section aria-labelledby="new"><h2 id="new" class="sec">New arrivals</h2><div class="row">%s</div></section>\n'
         '<ul class="trust">%s</ul>\n</div></main>\n'
     ) % (esc(HOME["h1"]), esc(HOME["lead"]), search_form("hero-search", "hero", "Search dresses, rings, makeup..."),
-         quick, cube, tiles, types_html(), row, trust)
+         quick, cube, grid, len(PRODUCTS), tiles, types_html(), trust)
     ld_site = ld({"@context": "https://schema.org", "@type": "WebSite", "name": "PickWise", "url": BASE,
                   "inLanguage": "en", "description": HOME["desc"],
                   "potentialAction": {"@type": "SearchAction", "target": BASE + "shop.html?q={search_term_string}",
@@ -347,15 +398,16 @@ def page_listing(slug, title, desc, h1, lead, chips, key, cat_keys, n_ph, cat=No
     robots = "noindex,follow" if (n == 0 or slug == "shop") else None
     trail = [("Home", BASE)] + ([(cat["name"], url(cat["slug"]))] if cat else [("All products", url("shop"))])
     body_class = ("cat-%s" % cat["cls"]) if cat else ""
-    out = head(title, desc, slug, [breadcrumb_ld(trail)], robots) + header(slug, body_class)
+    out = head(title, desc, slug, [breadcrumb_ld(trail)], robots) + header(slug, body_class, cat["key"] if cat else None)
     out += '<main id="main"><div class="wrap">\n<p class="crumbs"><a href="index.html">Home</a> / %s</p>\n' % esc(
         cat["name"] if cat else "All products")
-    out += "<h1>%s</h1>\n<p class=\"lead\">%s</p>\n" % (esc(h1), esc(lead))
+    out += "<h1 data-h1>%s</h1>\n<p class=\"lead\" data-lead>%s</p>\n" % (esc(h1), esc(lead))
+    if n and cat:
+        out += type_row(cat)
+    out += '<div data-shop data-real="%d">\n' % n + toolbar(None if cat else chips, key)
+    out += '<div class="grid" data-grid>%s</div>\n' % (h2cards(eager(grid)) if n else grid) + empty_msgs(n > 0) + "</div>\n"
     if n and cat:
         out += '<p class="facts">%s</p>\n' % esc(facts([p for p in PRODUCTS if p["category"] in cat_keys], "finds"))
-        out += sub_links(cat)
-    out += '<div data-shop data-real="%d">\n' % n + toolbar(chips, key)
-    out += '<div class="grid" data-grid>%s</div>\n' % (h2cards(eager(grid)) if n else grid) + empty_msgs(n > 0) + "</div>\n"
     out += "</div></main>\n" + footer()
     return out
 

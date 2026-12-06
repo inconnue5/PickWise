@@ -4,7 +4,7 @@
 
 SITE = "PickWise"
 BASE = "https://inconnue5.github.io/PickWise/"
-DATE = "2026-12-02"
+DATE = "2026-12-06"
 
 CATS = [
     dict(key="beauty", slug="beauty-health", name="Beauty & Health", cls="beauty",
@@ -15,10 +15,11 @@ CATS = [
          subs=[("makeup", "Makeup"), ("skincare-tools", "Skincare tools"), ("hair-tools", "Hair tools"), ("nails", "Nails")]),
     dict(key="jewelry", slug="jewelry-accessories", name="Jewelry & Accessories", cls="jewelry",
          title="Women's Jewelry and Accessories | PickWise",
-         desc="Browse necklaces, rings, earrings and bracelets for women, each with a short tip and a link to the AliExpress listing.",
-         lead="Necklaces, rings, earrings and bracelets.",
-         blurb="Necklaces, rings, earrings and bracelets",
-         subs=[("necklaces", "Necklaces"), ("rings", "Rings"), ("earrings", "Earrings"), ("bracelets", "Bracelets")]),
+         desc="Browse necklaces, rings, earrings, bracelets, hair clips, bags and sunglasses for women, each with a short tip and a link to the AliExpress listing.",
+         lead="Necklaces, rings, earrings, bracelets, hair clips, bags and sunglasses.",
+         blurb="Jewelry, hair clips, bags and sunglasses",
+         subs=[("necklaces", "Necklaces"), ("rings", "Rings"), ("earrings", "Earrings"), ("bracelets", "Bracelets"),
+               ("hair-clips", "Hair clips"), ("bags", "Bags"), ("sunglasses", "Sunglasses")]),
     dict(key="clothing", slug="womens-clothing", name="Women's Clothing", cls="clothing",
          title="Women's Clothing Finds Online | PickWise",
          desc="Browse dresses, tops, sets, knitwear, skirts and activewear for women, each with a short fit tip and a link to the AliExpress listing.",
@@ -31,7 +32,7 @@ HOME = dict(
     title="PickWise: Beauty, Jewelry and Fashion Picks for Women",
     desc="A small, growing shop of beauty, jewelry and clothing finds for women. Every item has a short tip and links to its AliExpress listing.",
     h1="Beauty, jewelry and fashion, picked for women",
-    lead="Browse a growing collection from AliExpress. Each item comes with a short tip, so you know what to expect before you order.",
+    lead="Finds from AliExpress, each with a short tip so you know what to expect before you order.",
     trust=[
         ("Every item links to its AliExpress listing", "See the full photos, reviews and seller details there."),
         ("Checkout and delivery are on AliExpress", "PickWise does not take payments or ship orders."),

@@ -1,16 +1,58 @@
-/* script.js - menu, 3D tilt, saved items, search suggestions, quick view and shop filtering. No libraries. */
+/* script.js - menu and dropdowns, 3D tilt, saved items, search suggestions, quick view, sort and price filter. No libraries. */
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  // mobile menu
+  // menu: a drawer on phones, dropdowns on desktop (disclosure buttons, so keyboard and touch work too)
   var btn = $('.menu-btn'), nav = $('#nav');
+  function closeDrawer(focusBtn) {
+    if (!btn || !nav || !nav.classList.contains('open')) return;
+    nav.classList.remove('open');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.textContent = 'Menu';
+    if (focusBtn) btn.focus();
+  }
   if (btn && nav) {
     btn.addEventListener('click', function () {
       var open = nav.classList.toggle('open');
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.textContent = open ? 'Close' : 'Menu';
+    });
+    var wide = window.matchMedia('(min-width: 900px)');
+    var onWide = function (m) { if (m.matches) closeDrawer(false); };
+    if (wide.addEventListener) wide.addEventListener('change', onWide); else if (wide.addListener) wide.addListener(onWide);
+  }
+  function closeDd(except) {
+    $$('.dd-btn[aria-expanded="true"]').forEach(function (b) {
+      if (b === except) return;
+      b.setAttribute('aria-expanded', 'false');
+      b.parentNode.classList.remove('open');
     });
   }
+  $$('.dd-btn').forEach(function (b) {
+    var li = b.parentNode;
+    b.addEventListener('click', function () {
+      var open = b.getAttribute('aria-expanded') !== 'true';
+      closeDd(b);
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      li.classList.toggle('open', open);
+    });
+    li.addEventListener('focusout', function (e) {
+      if (e.relatedTarget && !li.contains(e.relatedTarget)) {
+        b.setAttribute('aria-expanded', 'false');
+        li.classList.remove('open');
+      }
+    });
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && !e.target.closest('.has-dd')) closeDd(null);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || (dlg && dlg.open)) return;
+    var open = $('.dd-btn[aria-expanded="true"]');
+    if (open) { closeDd(null); open.focus(); return; }
+    closeDrawer(true);
+  });
 
   // saved items (stored on this device only)
   var KEY = 'pickwise-saved';
@@ -136,11 +178,42 @@
     });
   }
 
-  // shop: search, chips, price range, sort
+  // shop: category chips (all-products page only), sort, price range and the saved view
   var shop = $('[data-shop]');
   var params = new URLSearchParams(location.search);
-  var state = { chip: params.get('sub') || '', q: params.get('q') || '' };
+  var SORTS = ['new', 'low', 'high', 'rated', 'sold'], PRICES = ['0-5', '5-10', '10-20', '20-'];
+  var state = {
+    chip: params.get('cat') || '',
+    q: params.get('q') || '',
+    sort: SORTS.indexOf(params.get('sort')) > -1 ? params.get('sort') : 'new',
+    price: PRICES.indexOf(params.get('price')) > -1 ? params.get('price') : ''
+  };
   var onlySaved = params.get('saved') === '1';
+  var hasChips = !!(shop && $('[data-chip]', shop));
+  if (!hasChips) { state.chip = ''; state.q = ''; }
+
+  function syncUrl() {
+    if (!window.history || !history.replaceState) return;
+    var p = new URLSearchParams();
+    if (state.q) p.set('q', state.q);
+    if (state.chip) p.set('cat', state.chip);
+    if (state.sort !== 'new') p.set('sort', state.sort);
+    if (state.price) p.set('price', state.price);
+    if (onlySaved) p.set('saved', '1');
+    var str = p.toString();
+    try { history.replaceState(null, '', location.pathname + (str ? '?' + str : '')); } catch (e) { /* ignore */ }
+  }
+
+  var h1 = $('[data-h1]'), lead = $('[data-lead]');
+  var orig = { h1: h1 ? h1.textContent : '', lead: lead ? lead.textContent : '', title: document.title };
+  function paintTitle() {
+    if (!h1) return;
+    h1.textContent = onlySaved ? 'Saved items' : orig.h1;
+    if (lead) lead.textContent = onlySaved ? 'Saved on this device only. Tap a heart again to remove an item.' : orig.lead;
+    document.title = onlySaved ? 'Saved Items | PickWise' : orig.title;
+  }
+
+  function num(el, a) { return parseFloat(el.getAttribute(a)) || 0; }
 
   function applyShop() {
     if (!shop) return;
@@ -148,36 +221,45 @@
     var grid = $('[data-grid]', shop);
     var cards = $$('.card:not(.ph)', grid);
     var phs = $$('.card.ph', grid);
-    var min = parseFloat($('[data-min]', shop).value), max = parseFloat($('[data-max]', shop).value);
-    var sort = $('[data-sort]', shop).value;
+    var lim = state.price ? state.price.split('-') : null;
+    var min = lim ? parseFloat(lim[0]) : NaN, max = lim && lim[1] ? parseFloat(lim[1]) : NaN;
     var q = state.q.trim().toLowerCase();
     var shown = [];
     cards.forEach(function (c) {
-      var price = parseFloat(c.getAttribute('data-price'));
+      var price = num(c, 'data-price');
       var ok = true;
       if (state.chip && c.getAttribute('data-' + key) !== state.chip) ok = false;
       if (q && c.getAttribute('data-name').indexOf(q) === -1) ok = false;
       if (!isNaN(min) && price < min) ok = false;
-      if (!isNaN(max) && price > max) ok = false;
+      if (!isNaN(max) && price >= max) ok = false;
       if (onlySaved && saved.indexOf(c.getAttribute('data-id')) === -1) ok = false;
       c.hidden = !ok;
       if (ok) shown.push(c);
     });
-    var filtering = state.chip || q || !isNaN(min) || !isNaN(max) || onlySaved;
-    phs.forEach(function (p) { p.hidden = !!filtering; });
+    var filtering = !!(state.chip || q || lim || onlySaved);
+    phs.forEach(function (p) { p.hidden = filtering; });
     shown.sort(function (a, b) {
-      var pa = parseFloat(a.getAttribute('data-price')), pb = parseFloat(b.getAttribute('data-price'));
-      if (sort === 'low') return pa - pb;
-      if (sort === 'high') return pb - pa;
-      if (sort === 'rated') return parseFloat(b.getAttribute('data-rating')) - parseFloat(a.getAttribute('data-rating'));
-      return b.getAttribute('data-added').localeCompare(a.getAttribute('data-added'));
+      var d = 0;
+      if (state.sort === 'low') d = num(a, 'data-price') - num(b, 'data-price');
+      else if (state.sort === 'high') d = num(b, 'data-price') - num(a, 'data-price');
+      else if (state.sort === 'rated') d = num(b, 'data-rating') - num(a, 'data-rating');
+      else if (state.sort === 'sold') d = num(b, 'data-orders') - num(a, 'data-orders');
+      else d = b.getAttribute('data-added').localeCompare(a.getAttribute('data-added'));
+      return d || num(a, 'data-i') - num(b, 'data-i');
     });
     shown.forEach(function (c) { grid.appendChild(c); });
     var real = cards.length > 0;
     var empty = $('[data-empty]', shop);
-    if (empty) empty.hidden = !(filtering ? shown.length === 0 : !real);
+    if (empty) {
+      empty.textContent = onlySaved && !saved.length ?
+        'Nothing saved yet. Tap the heart on any product to keep it here.' : empty.getAttribute('data-default');
+      empty.hidden = !(filtering ? shown.length === 0 : !real);
+    }
     var count = $('[data-count]', shop);
     if (count) count.textContent = real ? shown.length + (shown.length === 1 ? ' product' : ' products') : '';
+    var clear = $('[data-clear]', shop);
+    if (clear) clear.hidden = !(filtering || state.sort !== 'new');
+    syncUrl();
   }
 
   function pressChips() {
@@ -187,25 +269,29 @@
   }
 
   if (shop) {
+    var sortSel = $('[data-sort]', shop), priceSel = $('[data-price]', shop);
+    $$('.card:not(.ph)', shop).forEach(function (c, i) { c.setAttribute('data-i', i); });
+    sortSel.value = state.sort;
+    priceSel.value = state.price;
+    sortSel.addEventListener('change', function () { state.sort = sortSel.value; applyShop(); });
+    priceSel.addEventListener('change', function () { state.price = priceSel.value; applyShop(); });
     $$('[data-chip]', shop).forEach(function (c) {
       c.addEventListener('click', function () { state.chip = c.getAttribute('data-chip'); pressChips(); applyShop(); });
     });
-    ['[data-sort]', '[data-min]', '[data-max]'].forEach(function (s) {
-      $(s, shop).addEventListener('input', applyShop);
-    });
     $('[data-clear]', shop).addEventListener('click', function () {
-      state.chip = ''; state.q = ''; onlySaved = false;
-      $('[data-min]', shop).value = ''; $('[data-max]', shop).value = ''; $('[data-sort]', shop).value = 'new';
-      var hq = $('#q-h'); if (hq) hq.value = '';
-      pressChips(); applyShop();
+      state.chip = ''; state.q = ''; state.sort = 'new'; state.price = ''; onlySaved = false;
+      sortSel.value = 'new'; priceSel.value = '';
+      var hq0 = $('#q-h'); if (hq0 && hasChips) hq0.value = '';
+      pressChips(); paintTitle(); applyShop();
     });
     var hq = $('#q-h');
-    if (hq) {
+    if (hq && hasChips) {
       hq.value = state.q;
       hq.addEventListener('input', function () { state.q = hq.value; applyShop(); });
       hq.form.addEventListener('submit', function (e) { e.preventDefault(); applyShop(); });
     }
     pressChips();
+    paintTitle();
     applyShop();
   }
   paintSaved();
