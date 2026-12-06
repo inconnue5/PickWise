@@ -15,6 +15,10 @@ HEART_D = ("M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 5 6 5c2 0 3.4 1 4 2.2h4C14.6 6 16
 HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="%s"/></svg>' % HEART_D
 EYE = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/>'
        '<circle cx="12" cy="12" r="3"/></svg>')
+LINK_ICON = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/>'
+             '<path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>')
+PIN_ICON = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-6.6-6-11.5a6 6 0 0 1 12 0C18 14.4 12 21 12 21z"/>'
+            '<circle cx="12" cy="9.5" r="2.3"/></svg>')
 SORT_OPTS = [("new", "Newest first"), ("low", "Price: low to high"), ("high", "Price: high to low"),
              ("rated", "Top rated"), ("sold", "Most sold")]
 PRICE_OPTS = [("", "Any price"), ("0-5", "Under $5"), ("5-10", "$5 to $10"), ("10-20", "$10 to $20"),
@@ -40,6 +44,7 @@ def load_products():
 
 
 PRODUCTS = load_products()
+SUBLABEL = {v: l for _c in CATS for v, l in _c["subs"]}
 
 
 def asset_ver():
@@ -82,12 +87,12 @@ def orders_txt(n):
 
 
 # ------------------------------------------------------------------ cards
-def small_img(u):
-    """AliExpress CDN serves a 480px WebP/AVIF copy when the size suffix is added (about 13KB instead of 275KB)."""
+def small_img(u, size=480):
+    """AliExpress CDN serves a smaller WebP/AVIF copy when a size suffix is added (480px is about 13KB instead of 275KB)."""
     if "aliexpress-media.com" in u or "alicdn.com" in u:
         for ext in (".jpg", ".png", ".jpeg"):
             if u.lower().endswith(ext):
-                return u + "_480x480" + ext + "_.webp"
+                return u + "_%dx%d%s_.webp" % (size, size, ext)
     return u
 
 
@@ -115,13 +120,15 @@ def card(p):
     n = esc(p["name"], True)
     return (
         '<article class="card cat-%s" data-id="%s" data-cat="%s" data-sub="%s" data-name="%s" data-price="%.2f" '
-        'data-rating="%s" data-orders="%d" data-added="%s">'
+        'data-rating="%s" data-orders="%d" data-added="%s" data-terms="%s" data-type="%s" data-page="%s.html" data-img="%s">'
         '<div class="media"><a %s aria-label="%s on AliExpress">%s</a>%s'
         '<button class="heart" type="button" aria-pressed="false" aria-label="Save %s" data-save="%s">%s</button>'
         '<button class="qv" type="button" data-qv aria-label="Quick view: %s">%s<span>Quick view</span></button></div>'
         '<div class="body"><h3><a %s>%s</a></h3>%s<p class="price">%s</p>%s</div></article>'
     ) % (c["cls"], esc(str(p["id"]), True), p["category"], p["sub"], esc(p["name"].lower(), True), price,
-         p.get("rating", 0), int(p.get("orders") or 0), p.get("added", ""), link, n, img, badge,
+         p.get("rating", 0), int(p.get("orders") or 0), p.get("added", ""),
+         esc(("%s %s %s" % (p["name"], SUBLABEL.get(p["sub"], ""), c["name"])).lower(), True),
+         esc(SUBLABEL.get(p["sub"], ""), True), p["sub"], esc(p.get("image", ""), True), link, n, img, badge,
          n, esc(str(p["id"]), True), HEART, n, EYE, link, esc(p["name"]), rate, price_html, tip)
 
 
@@ -305,14 +312,22 @@ def footer():
         '<dialog class="qv-dialog" id="qv" aria-labelledby="qv-title">'
         '<form method="dialog"><button class="qv-close" aria-label="Close quick view">&times;</button></form>'
         '<div class="qv-grid"><div class="qv-media" data-qv-media></div><div class="qv-body">'
+        '<p class="qv-type"><a data-qv-type href="shop.html"></a></p>'
         '<h2 id="qv-title" data-qv-title></h2><p class="rate" data-qv-rate></p><p class="price" data-qv-price></p>'
         '<p class="tip" data-qv-tip></p>'
         '<p><a class="btn" data-qv-link href="https://www.aliexpress.com/" target="_blank" rel="%s">View on AliExpress</a></p>'
+        '<div class="qv-actions">'
+        '<button type="button" class="qv-act" data-qv-save data-save="" aria-pressed="false">%s<span>Save</span></button>'
+        '<button type="button" class="qv-act" data-qv-share>%s<span>Copy link</span></button>'
+        '<a class="qv-act" data-qv-pin href="https://www.pinterest.com/" target="_blank" rel="noopener">%s<span>Save to Pinterest</span></a>'
+        '</div><p class="qv-status" data-qv-status aria-live="polite"></p>'
         '<p class="hint">Opens AliExpress in a new tab. Some links may earn us a commission.</p>'
-        '</div></div></dialog>\n'
-        '<script type="application/json" id="suggest-data">%s</script>\n'
-        '<script src="script.js?v=%s" defer></script>\n</body>\n</html>\n'
-    ) % (REL, json.dumps(SUGG, ensure_ascii=False).replace("</", "<\\/"), VER)
+        '</div></div>'
+        '<div class="qv-nav"><button type="button" data-qv-prev aria-label="Previous product">&lsaquo; Previous</button>'
+        '<span data-qv-pos></span><button type="button" data-qv-next aria-label="Next product">Next &rsaquo;</button></div>'
+        '</dialog>\n'
+        '<script src="script.js?v=%s" defer data-index="search-index.json?v=%s"></script>\n</body>\n</html>\n'
+    ) % (REL, HEART, LINK_ICON, PIN_ICON, VER, VER)
 
 
 def breadcrumb_ld(trail):
@@ -368,14 +383,52 @@ def mix(items, n):
     return out
 
 
+def home_row(title, sid, items, more_href, more_text):
+    if not items:
+        return ""
+    return ('<section aria-labelledby="%s"><div class="sec-head"><h2 id="%s" class="sec">%s</h2>'
+            '<a class="see-all" href="%s">%s</a></div><div class="row">%s</div></section>\n'
+            % (sid, sid, esc(title), esc(more_href, True), esc(more_text), "".join(card(p) for p in items)))
+
+
+def tile(c):
+    """Category tile with three product photos, one from each of the first types that have products."""
+    pics = []
+    for v, _l in c["subs"]:
+        items = sorted(sub_items(c["key"], v), key=lambda p: -int(p.get("orders") or 0))
+        if items and items[0].get("image"):
+            pics.append(items[0])
+        if len(pics) == 3:
+            break
+    thumbs = "".join('<img src="%s" alt="" width="220" height="220" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
+                     % esc(small_img(p["image"], 220), True) for p in pics)
+    return ('<a class="tile3d t-%s" href="%s"><span class="tile-pics" aria-hidden="true">%s</span>'
+            '<span class="tile-in"><strong>%s</strong><span>%s</span><em>Shop %s</em></span></a>'
+            % (c["cls"], href(c["slug"]), thumbs, esc(c["name"]), esc(c["blurb"]), esc(c["name"].split(" ")[0].lower())))
+
+
+def mix(items, n):
+    """Newest first, taking turns between categories so one type does not fill the grid."""
+    by = {}
+    for p in items:
+        by.setdefault(p["category"], []).append(p)
+    out = []
+    while len(out) < n and any(by.values()):
+        for c in CATS:
+            if by.get(c["key"]) and len(out) < n:
+                out.append(by[c["key"]].pop(0))
+    return out
+
+
 def page_home():
     picks = mix(PRODUCTS, 8)
+    shown = {p["id"] for p in picks}
+    cheap = sorted([p for p in PRODUCTS if float(p["price"]) < 5 and p["id"] not in shown],
+                   key=lambda p: (-int(p.get("orders") or 0), float(p["price"])))[:8]
+    shown |= {p["id"] for p in cheap}
+    rated = sorted([p for p in PRODUCTS if float(p.get("rating") or 0) >= 4.8 and p["id"] not in shown],
+                   key=lambda p: (-float(p["rating"]), -int(p.get("orders") or 0)))[:8]
     grid = eager("".join(card(p) for p in picks)) if picks else placeholders([c["key"] for c in CATS], 8)
-    tiles = "".join(
-        '<a class="tile3d t-%s" href="%s"><span class="tile-in"><strong>%s</strong><span>%s</span>'
-        '<em>Shop %s</em></span></a>' % (c["cls"], href(c["slug"]), esc(c["name"]), esc(c["blurb"]),
-                                         esc(c["name"].split(" ")[0].lower()))
-        for c in CATS)
     trust = "".join("<li><strong>%s</strong><span>%s</span></li>" % (esc(a), esc(b)) for a, b in HOME["trust"])
     quick = " ".join('<a href="%s">%s</a>' % (href(c["slug"]), esc(c["name"])) for c in CATS)
     cube = ('<div class="cube-wrap"><div class="cube">'
@@ -385,13 +438,19 @@ def page_home():
         '<main id="main"><div class="wrap">\n<section class="hero" data-hero>\n<div class="hero-copy">\n'
         "<h1>%s</h1>\n<p class=\"lead\">%s</p>\n%s\n<p class=\"quick\"><span>Browse:</span> %s</p>\n</div>\n"
         '<div class="scene" aria-hidden="true">%s</div>\n</section>\n'
-        '<section aria-labelledby="new"><h2 id="new" class="sec">New arrivals</h2><div class="grid">%s</div>\n'
-        '<p class="more"><a href="shop.html">See all %d products</a></p></section>\n'
+        '<section aria-labelledby="new"><div class="sec-head"><h2 id="new" class="sec">New arrivals</h2>'
+        '<a class="see-all" href="shop.html">See all %d</a></div><div class="grid">%s</div></section>\n'
+        '<section aria-labelledby="recent" data-recent-sec hidden><div class="sec-head"><h2 id="recent" class="sec">Recently viewed</h2>'
+        '<button type="button" class="see-all" data-recent-clear>Clear</button></div><div class="row" data-recent></div></section>\n'
         '<section aria-labelledby="cats"><h2 id="cats" class="sec">Shop by category</h2><div class="tiles">%s</div></section>\n'
+        '%s%s'
         '<section aria-labelledby="types"><h2 id="types" class="sec">Shop by type</h2>%s</section>\n'
         '<ul class="trust">%s</ul>\n</div></main>\n'
     ) % (esc(HOME["h1"]), esc(HOME["lead"]), search_form("hero-search", "hero", "Search dresses, rings, makeup..."),
-         quick, cube, grid, len(PRODUCTS), tiles, types_html(), trust)
+         quick, cube, len(PRODUCTS), grid, "".join(tile(c) for c in CATS),
+         home_row("Under $5", "under5", cheap, "shop.html?price=0-5&sort=sold", "See all under $5"),
+         home_row("Top rated", "toprated", rated, "shop.html?sort=rated", "See all top rated"),
+         types_html(), trust)
     ld_site = ld({"@context": "https://schema.org", "@type": "WebSite", "name": "PickWise", "url": BASE,
                   "inLanguage": "en", "description": HOME["desc"],
                   "potentialAction": {"@type": "SearchAction", "target": BASE + "shop.html?q={search_term_string}",
@@ -471,6 +530,20 @@ def page_404():
 """.replace("@@LOGO@@", LOGO_SVG)
 
 
+def search_index():
+    t = [{"l": c["name"], "h": href(c["slug"]), "i": "Category"} for c in CATS]
+    for c in CATS:
+        for v, l in c["subs"]:
+            n = len(sub_items(c["key"], v))
+            if n:
+                t.append({"l": l, "h": v + ".html", "i": "%d in %s" % (n, c["name"])})
+    t.append({"l": "Saved items", "h": "shop.html?saved=1", "i": "Your wishlist"})
+    p = [{"id": str(x["id"]), "n": x["name"], "s": SUBLABEL.get(x["sub"], ""), "c": CAT[x["category"]]["name"],
+          "h": "%s.html?p=%s" % (x["sub"], x["id"]), "im": x.get("image", ""), "pr": round(float(x["price"]), 2),
+          "r": x.get("rating", 0), "o": int(x.get("orders") or 0)} for x in PRODUCTS]
+    return json.dumps({"t": t, "p": p}, ensure_ascii=False, separators=(",", ":"))
+
+
 def sitemap():
     subs = [v for c in CATS for v, _l in c["subs"] if len(sub_items(c["key"], v)) >= 2]
     slugs = ["index"] + [c["slug"] for c in CATS if any(p["category"] == c["key"] for p in PRODUCTS)] + subs + \
@@ -502,5 +575,6 @@ if __name__ == "__main__":
     write("404.html", page_404())
     write("favicon.svg", '<?xml version="1.0" encoding="UTF-8"?>\n' + FAVICON + "\n")
     write("sitemap.xml", sitemap())
+    write("search-index.json", search_index())
     write("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n" % BASE)
     print("built shop: %d products" % len(PRODUCTS))
