@@ -228,7 +228,7 @@ def page_sub(cat, sub_key, label):
     robots = None if len(items) >= 2 else "noindex,follow"
     trail = [("Home", BASE), (cat["name"], url(cat["slug"])), (label, BASE + sub_key + ".html")]
     img = next((p["image"] for p in items if p.get("image")), None)
-    out = head(title, desc, sub_key, [breadcrumb_ld(trail)], robots, img=img, pre=True) + \
+    out = head(title, desc, sub_key, [breadcrumb_ld(trail), itemlist_ld(items, sub_key, title.split(" | ")[0])], robots, img=img, pre=True) + \
         header(sub_key, "cat-%s" % cat["cls"], cat["key"])
     out += ('<main id="main"><div class="wrap">\n<p class="crumbs"><a href="index.html">Home</a> / '
             '<a href="%s">%s</a> / %s</p>\n' % (href(cat["slug"]), esc(cat["name"]), esc(label)))
@@ -334,6 +334,16 @@ def breadcrumb_ld(trail):
     return ld({"@context": "https://schema.org", "@type": "BreadcrumbList",
                "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u}
                                    for i, (n, u) in enumerate(trail)]})
+
+
+def itemlist_ld(items, page_slug, name):
+    if not items:
+        return ""
+    return ld({"@context": "https://schema.org", "@type": "ItemList", "name": name,
+               "numberOfItems": len(items), "itemListOrder": "https://schema.org/ItemListUnordered",
+               "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": p["name"],
+                                    "url": "%s%s.html?p=%s" % (BASE, page_slug, p["id"])}
+                                   for i, p in enumerate(items)]})
 
 
 def toolbar(chips=None, key="cat"):
@@ -455,7 +465,9 @@ def page_home():
                   "inLanguage": "en", "description": HOME["desc"],
                   "potentialAction": {"@type": "SearchAction", "target": BASE + "shop.html?q={search_term_string}",
                                      "query-input": "required name=search_term_string"}})
-    return head(HOME["title"], HOME["desc"], "index", [ld_site], pre=True) + header(None, "home") + body + footer()
+    ld_org = ld({"@context": "https://schema.org", "@type": "Organization", "name": "PickWise", "url": BASE,
+                 "logo": BASE + "og.png", "founder": {"@type": "Person", "name": "Amine Boubker"}})
+    return head(HOME["title"], HOME["desc"], "index", [ld_site, ld_org], pre=True) + header(None, "home") + body + footer()
 
 
 def page_listing(slug, title, desc, h1, lead, chips, key, cat_keys, n_ph, cat=None):
