@@ -65,7 +65,7 @@ SEO = {
     "sunglasses": ("Women's Sunglasses: Cat-Eye, Square, Wraparound | PickWise",
                    "Sunglasses from AliExpress, including rhinestone cat-eye frames, a polarized square pair, a double-bridge square and sporty wraparounds. List prices, tips."),
     "dresses": ("Women's Dresses: Maxi, Slip, Halter and Bodycon | PickWise",
-                "Dresses from AliExpress, including a satin slip maxi, a halter evening maxi, a loose strapless home dress and a black bodycon mini. List prices, fit tips."),
+                "Dresses from AliExpress, including a satin slip maxi, a halter evening maxi, a loose strapless home dress and a button-front bodycon mini. List prices, fit tips."),
     "tops": ("Crop Tops, Bodysuits and Tees for Women | PickWise",
              "Tops from AliExpress, including a strapless crop top, a beaded lace camisole, a white sleeveless bodysuit and an oversized basic tee. List prices, fit tips."),
     "sets": ("Matching Sets: Two-Piece, Skirt and Gym Sets | PickWise",
