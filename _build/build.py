@@ -3,7 +3,7 @@
 import html, json, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from content import SITE, BASE, DATE, CATS, HOME, SHOP, INFO, CASE_STUDY, SEO
+from content import SITE, BASE, DATE, CATS, HOME, SHOP, INFO, CASE_STUDY, SEO, GUIDE, RELATED
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -215,6 +215,20 @@ def eager(grid):
         if grid.count(' loading="lazy"') > 2 else grid
 
 
+def guide_block(sub_key):
+    """Buying notes and links to related types. Text lives in content.GUIDE / RELATED."""
+    g = GUIDE.get(sub_key)
+    if not g:
+        return ""
+    names = {v: l for c in CATS for v, l in c["subs"]}
+    rel = [r for r in RELATED.get(sub_key, []) if r in names and len([p for p in PRODUCTS if p["sub"] == r]) >= 2]
+    out = '<section class="guide"><h2>What to check before you buy</h2>\n<p>%s</p>\n' % esc(g)
+    if rel:
+        out += '<p class="related">You may also like: %s.</p>\n' % ", ".join(
+            '<a href="%s.html">%s</a>' % (r, esc(names[r].lower())) for r in rel)
+    return out + "</section>\n"
+
+
 def page_sub(cat, sub_key, label):
     items = sub_items(cat["key"], sub_key)
     noun = "women's " + label.lower()
@@ -238,6 +252,7 @@ def page_sub(cat, sub_key, label):
     out += '<div data-shop data-real="%d">\n' % len(items) + toolbar()
     out += '<div class="grid" data-grid>%s</div>\n' % h2cards(eager("".join(card(p) for p in items)))
     out += empty_msgs(True) + "</div>\n"
+    out += guide_block(sub_key)
     out += '<p class="facts">%s</p>\n' % esc(f)
     out += ('<p class="more"><a href="%s">Back to all %s</a></p>\n' % (href(cat["slug"]), esc(cat["name"].lower())))
     out += "</div></main>\n" + footer()

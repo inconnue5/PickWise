@@ -295,3 +295,9 @@ section[data-recent-sec][hidden]{display:none}
   .qv-body h2{font-size:1.35rem}
   .tile-pics{gap:.35rem;margin-bottom:.7rem}
 }
+
+/* type page buying notes */
+.guide{max-width:66ch;margin:1.6rem 0 .4rem}
+.guide h2{font-size:1.15rem;margin:0 0 .5rem}
+.guide p{margin:.4rem 0;line-height:1.6}
+.guide .related{color:var(--mut)}
