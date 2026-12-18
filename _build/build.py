@@ -323,7 +323,7 @@ def footer():
         '<p>&copy; 2026 PickWise. Some links may earn us a commission. <a href="affiliate-disclosure.html">Affiliate disclosure</a>.</p>\n'
         '<p>PickWise is independent and not affiliated with AliExpress. Checkout, delivery and returns happen on AliExpress.</p>\n'
         '<p><a href="about.html">About</a> &middot; <a href="contact.html">Contact</a> &middot; '
-        '<a href="seo-case-study.html">SEO case study</a> &middot; <a href="sitemap.xml">Sitemap</a></p>\n</div></footer>\n'
+        '<a href="sitemap.xml">Sitemap</a></p>\n</div></footer>\n'
         '<dialog class="qv-dialog" id="qv" aria-labelledby="qv-title">'
         '<form method="dialog"><button class="qv-close" aria-label="Close quick view">&times;</button></form>'
         '<div class="qv-grid"><div class="qv-media" data-qv-media></div><div class="qv-body">'
@@ -598,7 +598,6 @@ if __name__ == "__main__":
                                     [(c["key"], c["name"]) for c in CATS], "cat", [c["key"] for c in CATS], 12))
     for d in INFO:
         write(d["slug"] + ".html", page_info(d))
-    write("seo-case-study.html", page_info(CASE_STUDY, True))
     write("404.html", page_404())
     write("favicon.svg", '<?xml version="1.0" encoding="UTF-8"?>\n' + FAVICON + "\n")
     write("sitemap.xml", sitemap())

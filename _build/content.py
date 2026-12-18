@@ -4,7 +4,7 @@
 
 SITE = "PickWise"
 BASE = "https://inconnue5.github.io/PickWise/"
-DATE = "2026-12-06"
+DATE = "2026-12-18"
 
 CATS = [
     dict(key="beauty", slug="beauty-health", name="Beauty & Health", cls="beauty",
@@ -112,8 +112,6 @@ INFO = [
 <p>PickWise is created and maintained by Amine Boubker, based in Morocco. The site is written in English for shoppers around the world.</p>
 <h2>How the site earns</h2>
 <p>Some links may earn us a commission at no extra cost to you. Read the <a href="affiliate-disclosure.html">affiliate disclosure</a>.</p>
-<h2>Started as an SEO project</h2>
-<p>This site began as a free practice project for learning search engine optimization. The work is documented in the <a href="seo-case-study.html">SEO case study</a>.</p>
 """),
     dict(slug="contact", title="Contact PickWise: Questions and Corrections",
          desc="Contact PickWise with questions, corrections or product suggestions. We read every message.",
