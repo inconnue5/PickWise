@@ -447,6 +447,12 @@ def mix(items, n):
     return out
 
 
+def guides_home():
+    li = "".join('<li><a href="%s.html">%s</a></li>' % (d["slug"], esc(d["h1"])) for d in ARTICLES if d["parent"])
+    return ('<section aria-labelledby="guides"><h2 id="guides" class="sec">Buying guides</h2>'
+            '<ul class="subnav">%s</ul></section>\n' % li)
+
+
 def page_home():
     picks = mix(PRODUCTS, 8)
     shown = {p["id"] for p in picks}
@@ -472,12 +478,12 @@ def page_home():
         '<section aria-labelledby="cats"><h2 id="cats" class="sec">Shop by category</h2><div class="tiles">%s</div></section>\n'
         '%s%s'
         '<section aria-labelledby="types"><h2 id="types" class="sec">Shop by type</h2>%s</section>\n'
-        '<ul class="trust">%s</ul>\n</div></main>\n'
+        '%s<ul class="trust">%s</ul>\n</div></main>\n'
     ) % (esc(HOME["h1"]), esc(HOME["lead"]), search_form("hero-search", "hero", "Search dresses, rings, makeup..."),
          quick, cube, len(PRODUCTS), grid, "".join(tile(c) for c in CATS),
          home_row("Under $5", "under5", cheap, "shop.html?price=0-5&sort=sold", "See all under $5"),
          home_row("Top rated", "toprated", rated, "shop.html?sort=rated", "See all top rated"),
-         types_html(), trust)
+         types_html(), guides_home(), trust)
     ld_site = ld({"@context": "https://schema.org", "@type": "WebSite", "name": "PickWise", "url": BASE,
                   "inLanguage": "en", "description": HOME["desc"],
                   "potentialAction": {"@type": "SearchAction", "target": BASE + "shop.html?q={search_term_string}",
