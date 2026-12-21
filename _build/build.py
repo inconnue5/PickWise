@@ -3,7 +3,7 @@
 import html, json, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from content import SITE, BASE, DATE, CATS, HOME, SHOP, INFO, CASE_STUDY, SEO, GUIDE, RELATED, ARTICLES
+from content import SITE, BASE, DATE, CATS, HOME, SHOP, INFO, CASE_STUDY, SEO, GUIDE, RELATED, ARTICLES, HOWTO
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -252,6 +252,7 @@ def page_sub(cat, sub_key, label):
     out += '<div data-shop data-real="%d">\n' % len(items) + toolbar()
     out += '<div class="grid" data-grid>%s</div>\n' % h2cards(eager("".join(card(p) for p in items)))
     out += empty_msgs(True) + "</div>\n"
+    out += HOWTO.get(sub_key, "")
     out += guide_block(sub_key)
     out += guide_links(cat["key"])
     out += '<p class="facts">%s</p>\n' % esc(f)
