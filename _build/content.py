@@ -73,9 +73,9 @@ SEO = {
     "sets": ("Matching Sets: Two-Piece, Skirt and Gym Sets | PickWise",
              "Matching sets from AliExpress, including a knit top and plaid skirt set, a floral top and pants set and a gym set. Each price covers the whole set."),
     "knitwear": ("Women's Knitwear: Sweater Vest and Knit Tops | PickWise",
-                 "Knitwear from AliExpress, including a sleeveless turtleneck sweater, a lace V-neck sweater, a green knit crop top and a knit halter bodysuit. Tips on each."),
+                 "Knitwear from AliExpress, including a sleeveless turtleneck sweater, a lace V-neck sweater, a knit crop top and a knit halter bodysuit. Tips on each."),
     "skirts": ("Women's Skirts: Mini, Plaid and Corduroy Skirts | PickWise",
-               "Skirts from AliExpress, including a striped mini, a ruffled plaid skirt, a stretch corduroy skirt and a black knit mini for work. List prices, fit tips."),
+               "Skirts from AliExpress, including a striped mini, a ruffled plaid skirt, a stretch corduroy skirt and a high-waist knit mini. List prices, fit tips."),
     "activewear": ("Sports Bras, Yoga Leggings and Biker Shorts | PickWise",
                    "Activewear from AliExpress, including a seamless sports bra, pocket yoga leggings, high-waist biker shorts and a long-sleeve yoga jacket. Tips on each."),
 }
