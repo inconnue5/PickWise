@@ -271,3 +271,114 @@ HOWTO = {
 </section>
 """,
 }
+
+
+# ---- long-tail sections added December 2026 ----
+def _sec(title, inner):
+    return '<section class="guide"><h2>%s</h2>%s</section>\n' % (title, inner)
+
+
+HOWTO["rings"] = _sec("How to clean a cubic zirconia ring at home",
+    '<ol class="steps"><li>Mix warm water with a few drops of mild dish soap.</li>'
+    '<li>Let the ring soak for 5 to 10 minutes.</li>'
+    '<li>Brush gently with a soft toothbrush, including the back of the stone.</li>'
+    '<li>Rinse in a bowl or glass of clean water, not over an open sink.</li>'
+    '<li>Pat dry with a soft cloth.</li></ol>'
+    '<p>Skip abrasive cleaners. On plated rings, brush lightly, because scrubbing can wear the plating.</p>')
+
+HOWTO["necklaces"] = _sec("Necklace length chart for women",
+    '<table><thead><tr><th>Name</th><th>Usual length</th><th>Where it usually sits</th></tr></thead><tbody>'
+    '<tr><td>Choker</td><td>14 to 16 in (36 to 41 cm)</td><td>Close to the neck</td></tr>'
+    '<tr><td>Princess</td><td>17 to 19 in (43 to 48 cm)</td><td>Around the collarbone</td></tr>'
+    '<tr><td>Matinee</td><td>20 to 24 in (51 to 61 cm)</td><td>Between collarbone and bust</td></tr>'
+    '<tr><td>Opera</td><td>28 to 36 in (71 to 91 cm)</td><td>Around or below the bust</td></tr>'
+    '</tbody></table><p>Names and ranges vary between sellers, and the fit depends on your neck and height. '
+    'Check the length in the listing, including any extender chain.</p>')
+
+HOWTO["hair-clips"] = _sec("How to wear a claw clip with short hair",
+    '<ol class="steps"><li>Pick a small or medium clip. Large clips often slip out of short hair.</li>'
+    '<li>For a half-up style, gather only the top section, twist it once and clip it at the back of your head.</li>'
+    '<li>For chin-length hair, make a short low twist, turn the ends upward and clip across the twist.</li>'
+    '<li>If the clip slides on very smooth hair, add a little texture spray or dry shampoo first.</li></ol>')
+
+HOWTO["makeup-bags"] = _sec("How to pack a makeup bag for carry-on",
+    '<ol class="steps"><li>Separate liquids, gels and creams, such as foundation, mascara, lip gloss and liquid lipstick.</li>'
+    '<li>Under the US 3-1-1 rule, each of these must be 3.4 oz (100 ml) or less, and they go together in one clear quart-size bag.</li>'
+    '<li>Pack powders and solid lipstick in your makeup bag.</li>'
+    '<li>Close lids tightly and put fragile palettes in the middle, with soft items around them.</li></ol>'
+    '<p>Rules differ between countries and can change, so check your airport and airline before you fly.</p>')
+
+
+def _art(slug):
+    return next(a for a in ARTICLES if a["slug"] == slug)
+
+
+def _insert(slug, before, html_):
+    a = _art(slug)
+    assert before in a["body"], (slug, before)
+    a["body"] = a["body"].replace(before, html_ + before, 1)
+
+
+_insert("gold-plated-vs-sterling-silver-jewelry", "<h2>How to read a jewelry listing</h2>",
+    """<h2>Gold plated vs stainless steel</h2>
+<p>These terms describe different things: gold plating is a surface layer, and stainless steel is a metal that can sit underneath it.
+Plain stainless steel has no gold layer to wear off. Gold plated stainless steel can still lose its gold color, but the metal under it resists rust.
+For daily wear, plain stainless steel is the lower-maintenance choice. Choose plating when the gold look matters more than long life.</p>
+<h2>Does AliExpress jewelry tarnish?</h2>
+<p>Some does and some does not. It depends on the metal and the finish of the exact item, not on the marketplace.</p>
+<ul>
+<li><strong>Thin plating on brass or alloy:</strong> the color can fade or wear off, especially with water, sweat and perfume.</li>
+<li><strong>Sterling silver:</strong> it can darken over time and can usually be polished.</li>
+<li><strong>Stainless steel:</strong> it resists tarnish well.</li>
+</ul>
+<p>Words like "tarnish free" are the seller's claim. Look for reviews with photos taken after some weeks of wear.</p>
+""")
+_art("gold-plated-vs-sterling-silver-jewelry")["desc"] = (
+    "Gold plated vs sterling silver and stainless steel, whether AliExpress jewelry tarnishes, and what to check on a listing.")
+
+_insert("aliexpress-size-chart-guide", "<h2>Worked example</h2>",
+    """<h2>AliExpress sizes to US sizes</h2>
+<p>There is no single conversion that works for every seller. An M on one listing may not match a US M.
+To find your size, take your own measurements and match them to the chart in that listing.
+If the chart is in centimeters and you measured in inches, multiply inches by 2.54.</p>
+""")
+
+ARTICLES.insert(2, {
+    "slug": "is-aliexpress-jewelry-safe", "parent": "jewelry", "crumb": "Is AliExpress jewelry safe?",
+    "title": "Is AliExpress Jewelry Safe? Is 925 Silver Real? | PickWise",
+    "desc": "What a 925 stamp can and cannot tell you, the metal risks in cheap jewelry, and how to lower your risk when you buy.",
+    "h1": "Is AliExpress jewelry safe, and is the 925 silver real?",
+    "lead": "Nobody can answer this for every seller. Here is what you can check, and where the limits are.",
+    "body": """
+<h2>The short answer</h2>
+<p>It varies by seller and item. We have not lab tested any product on PickWise, so we cannot confirm the metal in a listing.</p>
+<h2>Is AliExpress 925 silver real?</h2>
+<p>It can be, but the stamp does not prove it. "925" means the metal is claimed to be 92.5% silver.
+US <a href="https://www.ecfr.gov/current/title-16/chapter-I/subchapter-B/part-23" rel="noopener">Federal Trade Commission guides</a>
+say the word "sterling" should only be used at that level, but anyone can stamp a number on a cheap item.</p>
+<ul>
+<li>Check that the title, description and stamp photo agree. "Silver plated" or "silver color" is not sterling silver.</li>
+<li>Be careful when the price is far below similar sterling items.</li>
+<li>If it matters to you, ask a local jeweler to test the piece.</li>
+</ul>
+<h2>Metal risks in cheap jewelry</h2>
+<p>Low-cost metal jewelry from various shops has sometimes been found to contain lead or cadmium. A listing photo cannot show this.
+In the US, the <a href="https://www.cpsc.gov/FAQ/Jewelry" rel="noopener">Consumer Product Safety Commission</a> notes that children's jewelry has legal lead limits,
+while there are no mandatory federal rules written specifically for jewelry.</p>
+<h2>How to lower your risk</h2>
+<ul>
+<li>Do not give low-cost metal jewelry to young children.</li>
+<li>Prefer listings that name the metal clearly, and read recent reviews.</li>
+<li>Stop wearing a piece that irritates your skin, and ask a doctor if it does not clear up.</li>
+</ul>
+<p>Next: <a href="gold-plated-vs-sterling-silver-jewelry.html">gold plated vs sterling silver and stainless steel</a>.</p>
+"""})
+
+SEO["rings"] = ("Rings for Women and How to Clean Zirconia Rings | PickWise",
+    "Halo, knuckle and gold rings from AliExpress, plus how to clean a cubic zirconia ring at home. List prices in USD.")
+SEO["necklaces"] = ("Women's Necklaces and Necklace Length Chart | PickWise",
+    "Necklace length chart for women in inches and cm, plus initial, cross and bar styles from AliExpress. List prices in USD.")
+SEO["hair-clips"] = ("Claw Clips for Women and Short Hair Tips | PickWise",
+    "How to wear a claw clip with short hair, plus claw, bow and duckbill clips from AliExpress. List prices in USD.")
+SEO["makeup-bags"] = ("Makeup Bags and Carry-On Packing Tips | PickWise",
+    "How to pack a makeup bag for carry-on, plus pouches and travel bags from AliExpress. List prices in USD.")
