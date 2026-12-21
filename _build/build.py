@@ -3,7 +3,7 @@
 import html, json, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from content import SITE, BASE, DATE, CATS, HOME, SHOP, INFO, CASE_STUDY, SEO, GUIDE, RELATED
+from content import SITE, BASE, DATE, CATS, HOME, SHOP, INFO, CASE_STUDY, SEO, GUIDE, RELATED, ARTICLES
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -253,6 +253,7 @@ def page_sub(cat, sub_key, label):
     out += '<div class="grid" data-grid>%s</div>\n' % h2cards(eager("".join(card(p) for p in items)))
     out += empty_msgs(True) + "</div>\n"
     out += guide_block(sub_key)
+    out += guide_links(cat["key"])
     out += '<p class="facts">%s</p>\n' % esc(f)
     out += ('<p class="more"><a href="%s">Back to all %s</a></p>\n' % (href(cat["slug"]), esc(cat["name"].lower())))
     out += "</div></main>\n" + footer()
@@ -322,7 +323,7 @@ def footer():
         '<footer class="site-footer"><div class="wrap">\n'
         '<p>&copy; 2026 PickWise. Some links may earn us a commission. <a href="affiliate-disclosure.html">Affiliate disclosure</a>.</p>\n'
         '<p>PickWise is independent and not affiliated with AliExpress. Checkout, delivery and returns happen on AliExpress.</p>\n'
-        '<p><a href="about.html">About</a> &middot; <a href="contact.html">Contact</a> &middot; '
+        '<p><a href="about.html">About</a> &middot; <a href="how-we-pick.html">How we pick</a> &middot; <a href="contact.html">Contact</a> &middot; '
         '<a href="sitemap.xml">Sitemap</a></p>\n</div></footer>\n'
         '<dialog class="qv-dialog" id="qv" aria-labelledby="qv-title">'
         '<form method="dialog"><button class="qv-close" aria-label="Close quick view">&times;</button></form>'
@@ -502,6 +503,7 @@ def page_listing(slug, title, desc, h1, lead, chips, key, cat_keys, n_ph, cat=No
     out += '<div class="grid" data-grid>%s</div>\n' % (h2cards(eager(grid)) if n else grid) + empty_msgs(n > 0) + "</div>\n"
     if n and cat:
         out += '<p class="facts">%s</p>\n' % esc(facts([p for p in PRODUCTS if p["category"] in cat_keys], "finds"))
+        out += guide_links(cat["key"])
     out += "</div></main>\n" + footer()
     return out
 
@@ -525,6 +527,28 @@ def page_info(d, study=False):
         out += '<p class="meta">By Amine Boubker. Started December 1, 2026. Last updated December 2, 2026.</p>\n'
     out += '<div class="prose">' + d["body"] + "</div>\n</div></main>\n" + footer()
     return out
+
+
+def page_article(d):
+    trail = [("Home", BASE), (d["crumb"], url(d["slug"]))]
+    extra = [breadcrumb_ld(trail)]
+    if d["parent"]:
+        extra.append(ld({"@context": "https://schema.org", "@type": "Article", "headline": d["h1"],
+                         "description": d["desc"], "inLanguage": "en", "mainEntityOfPage": url(d["slug"]),
+                         "dateModified": DATE, "author": {"@type": "Person", "name": "Amine Boubker"},
+                         "publisher": {"@type": "Organization", "name": "PickWise", "url": BASE}}))
+    out = head(d["title"], d["desc"], d["slug"], extra, og="article") + header(d["slug"], "")
+    out += '<main id="main"><div class="wrap prose-page">\n<p class="crumbs"><a href="index.html">Home</a> / %s</p>\n' % esc(d["crumb"])
+    out += "<h1>%s</h1>\n<p class=\"lead\">%s</p>\n" % (esc(d["h1"]), esc(d["lead"]))
+    if d["parent"]:
+        out += '<p class="meta">By Amine Boubker. Updated December 21, 2026. Based on listing details, not hands-on testing.</p>\n'
+        out += '<p class="note">Some links on PickWise may earn us a commission. <a href="affiliate-disclosure.html">How this works</a>.</p>\n'
+    return out + '<div class="prose">' + d["body"] + "</div>\n</div></main>\n" + footer()
+
+
+def guide_links(cat_key):
+    a = ['<a href="%s.html">%s</a>' % (d["slug"], esc(d["h1"])) for d in ARTICLES if d["parent"] == cat_key]
+    return '<p class="related">Buying guide: %s</p>\n' % ", ".join(a) if a else ""
 
 
 def page_404():
@@ -574,7 +598,7 @@ def search_index():
 def sitemap():
     subs = [v for c in CATS for v, _l in c["subs"] if len(sub_items(c["key"], v)) >= 2]
     slugs = ["index"] + [c["slug"] for c in CATS if any(p["category"] == c["key"] for p in PRODUCTS)] + subs + \
-            [d["slug"] for d in INFO]
+            [d["slug"] for d in INFO] + [d["slug"] for d in ARTICLES]
     body = "".join("<url><loc>%s</loc><lastmod>%s</lastmod></url>\n" % (url(s), DATE) for s in slugs)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             + body + "</urlset>\n")
@@ -598,6 +622,8 @@ if __name__ == "__main__":
                                     [(c["key"], c["name"]) for c in CATS], "cat", [c["key"] for c in CATS], 12))
     for d in INFO:
         write(d["slug"] + ".html", page_info(d))
+    for d in ARTICLES:
+        write(d["slug"] + ".html", page_article(d))
     write("404.html", page_404())
     write("favicon.svg", '<?xml version="1.0" encoding="UTF-8"?>\n' + FAVICON + "\n")
     write("sitemap.xml", sitemap())
