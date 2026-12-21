@@ -33,7 +33,7 @@ CATS = [
 # (keyword volumes checked 2026-12-06, US). Update a line when the products on that page change.
 SEO = {
     "makeup": ("Women's Makeup: Brush Set, Lash Clusters, Lip Kit | PickWise",
-               "Makeup finds from AliExpress, including a soft brush set, DIY lash clusters, a lip liner and glaze kit and a lip and cheek stick. List prices in USD, tips."),
+               "Makeup finds from AliExpress, including a soft brush set, DIY lash clusters and a lip liner and glaze kit. List prices in USD, tips."),
     "makeup-bags": ("Makeup Bags for Women: Travel and Cosmetic Bags | PickWise",
                     "Makeup bags from AliExpress, including a fur zipper pouch, a toiletry kit, a waterproof travel bag with a hook and a folding 4-in-1 bag. List prices, tips."),
     "headbands": ("Headbands and Scrunchies for Women | PickWise",
