@@ -382,3 +382,14 @@ SEO["hair-clips"] = ("Claw Clips for Women and Short Hair Tips | PickWise",
     "How to wear a claw clip with short hair, plus claw, bow and duckbill clips from AliExpress. List prices in USD.")
 SEO["makeup-bags"] = ("Makeup Bags and Carry-On Packing Tips | PickWise",
     "How to pack a makeup bag for carry-on, plus pouches and travel bags from AliExpress. List prices in USD.")
+
+_insert("gold-plated-vs-sterling-silver-jewelry", "<h2>How to read a jewelry listing</h2>",
+    """<h2>Gold filled vs vermeil vs gold plated</h2>
+<p>All three have gold on the outside. The difference is how much gold there is and what is underneath.
+Gold filled has a thick layer bonded to a base metal, vermeil has gold over sterling silver, and ordinary plating is a very thin layer, often over brass.</p>
+<h2>Does 925 sterling silver tarnish?</h2>
+<p>Yes, it can. The metals mixed with the silver, and the silver itself, react with air and moisture and can darken. A silver polishing cloth usually restores the shine.</p>
+<h2>Does cubic zirconia tarnish?</h2>
+<p>The stone is not a metal, so it does not tarnish. It can look dull from soap, lotion or scratches, and the metal setting around it can tarnish or lose its plating.</p>
+""")
+
