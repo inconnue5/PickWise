@@ -3,7 +3,8 @@
 import html, json, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from content import SITE, BASE, DATE, CATS, HOME, SHOP, INFO, CASE_STUDY, SEO, GUIDE, RELATED, ARTICLES, HOWTO
+from content import SITE, BASE, DATE, CATS, HOME, SHOP, INFO, CASE_STUDY, SEO, GUIDE, RELATED, ARTICLES, HOWTO, FAQ
+import subprocess, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -229,6 +230,26 @@ def guide_block(sub_key):
     return out + "</section>\n"
 
 
+def faq_html(key):
+    qa = FAQ.get(key)
+    if not qa:
+        return ""
+    items = "".join("<h3>%s</h3>\n<p>%s</p>\n" % (esc(q), esc(a)) for q, a in qa)
+    return '<section class="guide faq"><h2>Questions and answers</h2>\n%s</section>\n' % items
+
+
+def faq_ld(key):
+    qa = FAQ.get(key)
+    if not qa:
+        return None
+    return ld({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]})
+
+
+def nice_date(d):
+    return datetime.date.fromisoformat(d).strftime("%B %-d, %Y")
+
+
 def page_sub(cat, sub_key, label):
     items = sub_items(cat["key"], sub_key)
     noun = "women's " + label.lower()
@@ -242,7 +263,8 @@ def page_sub(cat, sub_key, label):
     robots = None if len(items) >= 2 else "noindex,follow"
     trail = [("Home", BASE), (cat["name"], url(cat["slug"])), (label, BASE + sub_key + ".html")]
     img = next((p["image"] for p in items if p.get("image")), None)
-    out = head(title, desc, sub_key, [breadcrumb_ld(trail), itemlist_ld(items, sub_key, title.split(" | ")[0])], robots, img=img, pre=True) + \
+    extra = [breadcrumb_ld(trail), itemlist_ld(items, sub_key, title.split(" | ")[0])] + [x for x in [faq_ld(sub_key)] if x]
+    out = head(title, desc, sub_key, extra, robots, img=img, pre=True) + \
         header(sub_key, "cat-%s" % cat["cls"], cat["key"])
     out += ('<main id="main"><div class="wrap">\n<p class="crumbs"><a href="index.html">Home</a> / '
             '<a href="%s">%s</a> / %s</p>\n' % (href(cat["slug"]), esc(cat["name"]), esc(label)))
@@ -253,6 +275,7 @@ def page_sub(cat, sub_key, label):
     out += '<div class="grid" data-grid>%s</div>\n' % h2cards(eager("".join(card(p) for p in items)))
     out += empty_msgs(True) + "</div>\n"
     out += HOWTO.get(sub_key, "")
+    out += faq_html(sub_key)
     out += guide_block(sub_key)
     out += guide_links(cat["key"])
     out += '<p class="facts">%s</p>\n' % esc(f)
@@ -542,15 +565,20 @@ def page_article(d):
     if d["parent"]:
         extra.append(ld({"@context": "https://schema.org", "@type": "Article", "headline": d["h1"],
                          "description": d["desc"], "inLanguage": "en", "mainEntityOfPage": url(d["slug"]),
-                         "dateModified": DATE, "author": {"@type": "Person", "name": "Amine Boubker"},
+                         "dateModified": d.get("updated", DATE), "author": {"@type": "Person", "name": "Amine Boubker"},
                          "publisher": {"@type": "Organization", "name": "PickWise", "url": BASE}}))
+    if faq_ld(d["slug"]):
+        extra.append(faq_ld(d["slug"]))
     out = head(d["title"], d["desc"], d["slug"], extra, og="article") + header(d["slug"], "")
     out += '<main id="main"><div class="wrap prose-page">\n<p class="crumbs"><a href="index.html">Home</a> / %s</p>\n' % esc(d["crumb"])
     out += "<h1>%s</h1>\n<p class=\"lead\">%s</p>\n" % (esc(d["h1"]), esc(d["lead"]))
     if d["parent"]:
-        out += '<p class="meta">By Amine Boubker. Updated December 21, 2026. Based on listing details, not hands-on testing.</p>\n'
+        out += '<p class="meta">By Amine Boubker. Updated %s. Based on listing details, not hands-on testing.</p>\n' % nice_date(d.get("updated", DATE))
         out += '<p class="note">Some links on PickWise may earn us a commission. <a href="affiliate-disclosure.html">How this works</a>.</p>\n'
-    return out + '<div class="prose">' + d["body"] + "</div>\n</div></main>\n" + footer()
+    more = [a for a in ARTICLES if a["parent"] and a["parent"] == d["parent"] and a["slug"] != d["slug"]]
+    more_html = ('<section class="guide"><h2>More guides</h2><ul>%s</ul></section>\n' % "".join(
+        '<li><a href="%s.html">%s</a></li>' % (a["slug"], esc(a["h1"])) for a in more)) if more else ""
+    return out + '<div class="prose">' + d["body"] + "</div>\n" + faq_html(d["slug"]) + more_html + "</div></main>\n" + footer()
 
 
 def guide_links(cat_key):
@@ -602,11 +630,41 @@ def search_index():
     return json.dumps({"t": t, "p": p}, ensure_ascii=False, separators=(",", ":"))
 
 
+def lastmod(slug):
+    """Today if the built page differs from the last commit, else the date of its last commit."""
+    f = slug + ".html"
+    try:
+        changed = subprocess.run(["git", "diff", "--quiet", "HEAD", "--", f], cwd=ROOT).returncode != 0
+        tracked = subprocess.run(["git", "ls-files", "--error-unmatch", f], cwd=ROOT, capture_output=True).returncode == 0
+        if changed or not tracked:
+            return datetime.date.today().isoformat()
+        out = subprocess.run(["git", "log", "-1", "--format=%cs", "--", f], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        return out or DATE
+    except OSError:
+        return DATE
+
+
+def llms_txt():
+    lines = ["# PickWise", "",
+             "> PickWise is a small affiliate site by Amine Boubker with women's beauty, jewelry and clothing picks from AliExpress, "
+             "plus plain buying guides. Prices are list prices in USD when last checked. Products are chosen from listing details, "
+             "reviews and seller records, not hands-on testing. Some links are affiliate links.", "",
+             "## Buying guides"]
+    lines += ["- [%s](%s): %s" % (d["h1"], url(d["slug"]), d["desc"]) for d in ARTICLES if d["parent"]]
+    lines += ["", "## Categories"]
+    for c in CATS:
+        lines.append("- [%s](%s)" % (c["name"], url(c["slug"])))
+        lines += ["  - [%s](%s)" % (l, url(v)) for v, l in c["subs"] if len(sub_items(c["key"], v)) >= 2]
+    lines += ["", "## About", "- [How we pick](%s)" % url("how-we-pick"), "- [About](%s)" % url("about"),
+              "- [Affiliate disclosure](%s)" % url("affiliate-disclosure"), "- [Contact](%s)" % url("contact"), ""]
+    return "\n".join(lines)
+
+
 def sitemap():
     subs = [v for c in CATS for v, _l in c["subs"] if len(sub_items(c["key"], v)) >= 2]
     slugs = ["index"] + [c["slug"] for c in CATS if any(p["category"] == c["key"] for p in PRODUCTS)] + subs + \
             [d["slug"] for d in INFO] + [d["slug"] for d in ARTICLES]
-    body = "".join("<url><loc>%s</loc><lastmod>%s</lastmod></url>\n" % (url(s), DATE) for s in slugs)
+    body = "".join("<url><loc>%s</loc><lastmod>%s</lastmod></url>\n" % (url(s), lastmod(s)) for s in slugs)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             + body + "</urlset>\n")
 
@@ -633,6 +691,7 @@ if __name__ == "__main__":
         write(d["slug"] + ".html", page_article(d))
     write("404.html", page_404())
     write("favicon.svg", '<?xml version="1.0" encoding="UTF-8"?>\n' + FAVICON + "\n")
+    write("llms.txt", llms_txt())
     write("sitemap.xml", sitemap())
     write("search-index.json", search_index())
     write("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n" % BASE)

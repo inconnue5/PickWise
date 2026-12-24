@@ -1,0 +1,43 @@
+# PickWise
+
+> PickWise is a small affiliate site by Amine Boubker with women's beauty, jewelry and clothing picks from AliExpress, plus plain buying guides. Prices are list prices in USD when last checked. Products are chosen from listing details, reviews and seller records, not hands-on testing. Some links are affiliate links.
+
+## Buying guides
+- [Gold plated vs sterling silver jewelry: what's the difference?](https://inconnue5.github.io/PickWise/gold-plated-vs-sterling-silver-jewelry.html): Gold plated vs sterling silver and stainless steel, whether AliExpress jewelry tarnishes, and what to check on a listing.
+- [How to read an AliExpress size chart and avoid wrong sizes](https://inconnue5.github.io/PickWise/aliexpress-size-chart-guide.html): Five steps to choose the right size on AliExpress: measure yourself, check what the size chart measures, allow for fabric and read reviews.
+- [Is AliExpress jewelry safe, and is the 925 silver real?](https://inconnue5.github.io/PickWise/is-aliexpress-jewelry-safe.html): What a 925 stamp can and cannot tell you, the metal risks in cheap jewelry, and how to lower your risk when you buy.
+- [Does AliExpress jewelry turn your skin green? Green marks vs nickel rash](https://inconnue5.github.io/PickWise/jewelry-green-skin-nickel-allergy.html): Why cheap jewelry can leave green marks, how that differs from a nickel rash, and which metals to look for if your skin is sensitive.
+
+## Categories
+- [Beauty & Health](https://inconnue5.github.io/PickWise/beauty-health.html)
+  - [Makeup](https://inconnue5.github.io/PickWise/makeup.html)
+  - [Makeup bags](https://inconnue5.github.io/PickWise/makeup-bags.html)
+  - [Skincare tools](https://inconnue5.github.io/PickWise/skincare-tools.html)
+  - [Hair tools](https://inconnue5.github.io/PickWise/hair-tools.html)
+  - [Nails](https://inconnue5.github.io/PickWise/nails.html)
+- [Jewelry & Accessories](https://inconnue5.github.io/PickWise/jewelry-accessories.html)
+  - [Necklaces](https://inconnue5.github.io/PickWise/necklaces.html)
+  - [Rings](https://inconnue5.github.io/PickWise/rings.html)
+  - [Earrings](https://inconnue5.github.io/PickWise/earrings.html)
+  - [Bracelets](https://inconnue5.github.io/PickWise/bracelets.html)
+  - [Anklets](https://inconnue5.github.io/PickWise/anklets.html)
+  - [Hair clips](https://inconnue5.github.io/PickWise/hair-clips.html)
+  - [Headbands and scrunchies](https://inconnue5.github.io/PickWise/headbands.html)
+  - [Bags](https://inconnue5.github.io/PickWise/bags.html)
+  - [Wallets](https://inconnue5.github.io/PickWise/wallets.html)
+  - [Watches](https://inconnue5.github.io/PickWise/watches.html)
+  - [Scarves](https://inconnue5.github.io/PickWise/scarves.html)
+  - [Sunglasses](https://inconnue5.github.io/PickWise/sunglasses.html)
+- [Women's Clothing](https://inconnue5.github.io/PickWise/womens-clothing.html)
+  - [Dresses](https://inconnue5.github.io/PickWise/dresses.html)
+  - [Tops](https://inconnue5.github.io/PickWise/tops.html)
+  - [Sets](https://inconnue5.github.io/PickWise/sets.html)
+  - [Knitwear](https://inconnue5.github.io/PickWise/knitwear.html)
+  - [Skirts](https://inconnue5.github.io/PickWise/skirts.html)
+  - [Activewear](https://inconnue5.github.io/PickWise/activewear.html)
+
+## About
+- [How we pick](https://inconnue5.github.io/PickWise/how-we-pick.html)
+- [About](https://inconnue5.github.io/PickWise/about.html)
+- [Affiliate disclosure](https://inconnue5.github.io/PickWise/affiliate-disclosure.html)
+- [Contact](https://inconnue5.github.io/PickWise/contact.html)

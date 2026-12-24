@@ -393,3 +393,124 @@ Gold filled has a thick layer bonded to a base metal, vermeil has gold over ster
 <p>The stone is not a metal, so it does not tarnish. It can look dull from soap, lotion or scratches, and the metal setting around it can tarnish or lose its plating.</p>
 """)
 
+
+
+# ---- December 24, 2026: FAQ blocks, per-guide dates, sensitive-skin guide ----
+for _a in ARTICLES:
+    _a.setdefault("updated", "2026-12-21")
+_art("is-aliexpress-jewelry-safe")["body"] = _art("is-aliexpress-jewelry-safe")["body"].replace(
+    '<p>Next: <a href="gold-plated-vs-sterling-silver-jewelry.html">',
+    '<p>If your skin itches or turns green, read <a href="jewelry-green-skin-nickel-allergy.html">does AliExpress jewelry turn your skin green</a>. '
+    'To keep pieces clean, see <a href="rings.html">how to clean a cubic zirconia ring</a>.</p>\n'
+    '<p>Next: <a href="gold-plated-vs-sterling-silver-jewelry.html">')
+
+ARTICLES.insert(3, {
+    "slug": "jewelry-green-skin-nickel-allergy", "parent": "jewelry", "updated": "2026-12-24",
+    "crumb": "Green skin and nickel",
+    "title": "Does AliExpress Jewelry Turn Skin Green? | PickWise",
+    "desc": "Why cheap jewelry can leave green marks, how that differs from a nickel rash, and which metals to look for if your skin is sensitive.",
+    "h1": "Does AliExpress jewelry turn your skin green? Green marks vs nickel rash",
+    "lead": "A green mark and an itchy rash are two different things. Here is how to tell them apart and what to look for in a listing.",
+    "body": """
+<h2>The short answer</h2>
+<p>It can. Green marks usually come from copper in the metal, often under the plating. They are not a sign of allergy and wash off with soap and water.
+An itchy, red rash where the jewelry touched your skin is different. That can be a nickel allergy.</p>
+
+<h2>Green mark or rash?</h2>
+<table>
+<thead><tr><th></th><th>Green or dark mark</th><th>Itchy rash</th></tr></thead>
+<tbody>
+<tr><td>Usual cause</td><td>Copper reacting with sweat, water or lotion</td><td>An allergy, most often to nickel</td></tr>
+<tr><td>How it feels</td><td>Nothing. You only see it</td><td>Itchy, red or bumpy skin</td></tr>
+<tr><td>When it shows</td><td>Often after a warm or sweaty day</td><td>Usually a day or two after contact</td></tr>
+<tr><td>What to do</td><td>Wash it off and keep the piece dry</td><td>Stop wearing the piece. See a doctor if it does not clear up</td></tr>
+</tbody>
+</table>
+
+<h2>Why it happens with cheap jewelry</h2>
+<p>Low-cost pieces are often brass or another copper alloy with a thin gold or silver layer on top. When the layer wears thin, the metal under it touches your skin.
+Read more in <a href="gold-plated-vs-sterling-silver-jewelry.html">gold plated vs sterling silver</a>.</p>
+
+<h2>Nickel and sensitive skin</h2>
+<p>Nickel is one of the most common causes of skin allergy, and earrings are a frequent trigger. Health sites such as the
+<a href="https://www.aad.org/public/diseases/eczema/insider/nickel-allergy" rel="noopener">American Academy of Dermatology</a> advise wearing nickel-free jewelry if you react to it.</p>
+<p>Metals that are less likely to cause a reaction include:</p>
+<ul>
+<li>Titanium and niobium</li>
+<li>Platinum</li>
+<li>14k or 18k gold</li>
+<li>300-series stainless steel, such as 316L</li>
+</ul>
+<p>Source: <a href="https://myhealth.alberta.ca/Health/Pages/conditions.aspx?hwid=sta123185" rel="noopener">Alberta Health, allergic reaction to metal</a>.</p>
+
+<h2>What "nickel free" means on a listing</h2>
+<p>It is the seller's claim. We cannot test it. In the EU, jewelry that touches the skin must not release more than a set amount of nickel,
+and earring posts have a stricter limit (<a href="https://webgate.ec.europa.eu/reqs2/public/v2/requirement/auxi/eu/32006R1907_cherest_annex_17_nickel_27.pdf" rel="noopener">REACH Annex XVII, entry 27</a>).
+A marketplace listing does not show whether an item meets that rule.</p>
+<ul>
+<li>Look for the exact metal, such as "titanium" or "316L stainless steel", not only "hypoallergenic".</li>
+<li>For earrings, check what the post is made of. The post is what goes through your ear.</li>
+<li>Read reviews from buyers who mention sensitive ears or skin.</li>
+</ul>
+
+<h2>How to stop green marks</h2>
+<ol class="steps">
+<li>Take jewelry off before showering, swimming, cleaning and workouts.</li>
+<li>Put on lotion, perfume and sunscreen first, and let them dry.</li>
+<li>Wipe pieces with a soft dry cloth after wearing them.</li>
+<li>A thin coat of clear nail polish on the inside can help for a while. It wears off and needs redoing.</li>
+</ol>
+
+<h2>When to get help</h2>
+<p>Stop wearing a piece that gives you a rash. If the rash does not get better, talk to a doctor or pharmacist. Get emergency help for any trouble breathing.
+This page is general information, not medical advice.</p>
+
+<h2>Related</h2>
+<p><a href="is-aliexpress-jewelry-safe.html">Is AliExpress jewelry safe?</a> · <a href="earrings.html">Earrings</a> · <a href="rings.html">Rings and cleaning tips</a> · <a href="necklaces.html">Necklaces</a></p>
+"""})
+
+# Visible FAQ blocks; the same text feeds FAQPage structured data.
+FAQ = {
+    "necklaces": [
+        ("What is a common necklace length for women?",
+         "Around 18 inches (about 45 cm) is a popular everyday length. It usually sits near the collarbone, but it depends on your neck and height."),
+        ("How do I find my necklace length?",
+         "Lay a necklace you like flat and measure it from end to end, including the clasp. Or put a string around your neck where you want it to sit, then measure the string."),
+        ("How do I layer necklaces?",
+         "Pick lengths that are about 2 inches (5 cm) apart so the chains do not tangle. Start with the shortest one and mix a thin chain with a pendant."),
+    ],
+    "anklets": [
+        ("What size anklet should I buy?",
+         "Measure around your ankle just above the bone and add 1 to 2 cm. Compare that number with the length in the listing, including any extender chain."),
+        ("Can I wear an anklet in the shower?",
+         "It is better to take it off. Water, soap and sweat can fade gold plating. Plain stainless steel holds up better if you want to keep it on."),
+        ("Which ankle do you wear an anklet on?",
+         "Either one. It is a personal choice."),
+    ],
+    "hair-clips": [
+        ("Do claw clips work on short hair?",
+         "Yes, for hair that reaches about the chin or longer. Use a small or medium clip, because large clips often slip out of short hair."),
+        ("What size claw clip is best for thick hair?",
+         "A large clip with long teeth holds thick hair best. Check the length in centimeters in the listing."),
+        ("How do I stop a claw clip from slipping?",
+         "Twist the hair before you clip it, and add a little texture spray or dry shampoo if your hair is very smooth."),
+    ],
+    "makeup-bags": [
+        ("Does makeup count as a liquid in carry-on?",
+         "Liquids, gels and creams do, such as foundation, mascara and lip gloss. Powders and solid lipstick usually do not. Check your airport's current rules."),
+        ("What size makeup bag do I need for travel?",
+         "Measure what you carry, such as a palette, brushes and a bottle, and compare it with the listed size in centimeters. A bag with compartments keeps small items in place."),
+        ("Can I put my makeup bag in my carry-on?",
+         "Yes. Keep the liquids that follow the 100 ml (3.4 oz) rule in one clear bag so you can take them out at security."),
+    ],
+    "gold-plated-vs-sterling-silver-jewelry": [
+        ("Is gold plated jewelry worth it?",
+         "For pieces you wear now and then, it can be. For everyday wear, sterling silver or stainless steel usually lasts longer."),
+        ("How long does gold plating last?",
+         "It depends on how thick the layer is and how you wear it. Water, sweat, perfume and rubbing wear it down faster."),
+        ("Is sterling silver better than gold plated?",
+         "For daily wear, usually yes. Sterling silver is solid metal that can be polished, while plating is a thin layer that can wear off."),
+    ],
+}
+_art("is-aliexpress-jewelry-safe")["updated"] = "2026-12-24"
+_art("gold-plated-vs-sterling-silver-jewelry")["updated"] = "2026-12-24"
