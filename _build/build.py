@@ -4,7 +4,7 @@ import html, json, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from content import SITE, BASE, DATE, CATS, HOME, SHOP, INFO, CASE_STUDY, SEO, GUIDE, RELATED, ARTICLES, HOWTO, FAQ
-import subprocess, datetime
+import subprocess, datetime, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -693,6 +693,7 @@ if __name__ == "__main__":
     write("favicon.svg", '<?xml version="1.0" encoding="UTF-8"?>\n' + FAVICON + "\n")
     write("llms.txt", llms_txt())
     write("sitemap.xml", sitemap())
+    write("sitemap.txt", "".join(m + "\n" for m in re.findall(r"<loc>([^<]+)</loc>", sitemap())))
     write("search-index.json", search_index())
     write("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n" % BASE)
     print("built shop: %d products" % len(PRODUCTS))
