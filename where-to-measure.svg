@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="190 20 420 460" font-family="Segoe UI,Arial,sans-serif">
+<rect x="190" y="20" width="420" height="460" fill="#FFFDFB"/>
+<path d="M288 40Q288 70 262 80Q214 90 208 118Q204 150 214 178Q226 214 230 244Q228 268 212 300Q196 334 202 372L214 460H426L438 372Q444 334 428 300Q412 268 410 244Q414 214 426 178Q436 150 432 118Q426 90 378 80Q352 70 352 40Z" fill="#EBF1FA" stroke="#1E58A8" stroke-width="3" stroke-linejoin="round"/>
+<g fill="none" stroke="#B0306A" stroke-width="4" stroke-dasharray="9 6">
+<path d="M209 158Q320 186 431 158"/><path d="M230 244Q320 264 410 244"/><path d="M203 348Q320 380 437 348"/></g>
+<g stroke="#4B5167" stroke-width="1.5"><path d="M431 158H468M410 244H468M437 348H468"/></g>
+<g fill="#171A2B"><g font-size="22" font-weight="700"><text x="476" y="158">1. Bust</text><text x="476" y="244">2. Waist</text><text x="476" y="348">3. Hips</text></g>
+<g font-size="15" fill="#4B5167"><text x="476" y="180">fullest point</text><text x="476" y="266">narrowest point</text><text x="476" y="370">widest point</text></g>
+</g>
+</svg>

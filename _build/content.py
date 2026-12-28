@@ -514,3 +514,6 @@ FAQ = {
 }
 _art("is-aliexpress-jewelry-safe")["updated"] = "2026-12-24"
 _art("gold-plated-vs-sterling-silver-jewelry")["updated"] = "2026-12-24"
+
+import guides
+guides.apply(ARTICLES)

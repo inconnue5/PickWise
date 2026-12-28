@@ -247,7 +247,8 @@ def faq_ld(key):
 
 
 def nice_date(d):
-    return datetime.date.fromisoformat(d).strftime("%B %-d, %Y")
+    x = datetime.date.fromisoformat(d)
+    return "%s %d, %d" % (x.strftime("%B"), x.day, x.year)
 
 
 def page_sub(cat, sub_key, label):
