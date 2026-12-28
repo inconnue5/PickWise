@@ -45,6 +45,7 @@ def load_products():
 
 
 PRODUCTS = load_products()
+GUIDES = [d for d in ARTICLES if d["parent"]]
 SUBLABEL = {v: l for _c in CATS for v, l in _c["subs"]}
 
 
@@ -293,7 +294,7 @@ def head(title, desc, slug, extra_ld=(), robots=None, og="website", img=None, pr
     return (
         '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="msvalidate.01" content="B39FB86EE3E1B5398765DF6664D5F06F">\n'
-        '<meta name="theme-color" content="#FFFDFB">\n'
+        '<meta name="theme-color" content="#FFFFFF">\n'
         "<title>%s</title>\n<meta name=\"description\" content=\"%s\">\n%s"
         '<link rel="canonical" href="%s">\n'
         '<meta property="og:type" content="%s">\n<meta property="og:site_name" content="PickWise">\n'
@@ -331,6 +332,13 @@ def header(current, body_class, current_cat=None):
             % (" cur" if current_cat == c["key"] else "", href(c["slug"]),
                ' aria-current="page"' if current == c["slug"] else "", esc(c["name"]),
                c["key"], esc(c["name"]), c["key"], dd))
+    dd = "".join('<li><a href="%s.html"%s>%s</a></li>' % (d["slug"], ' aria-current="page"' if d["slug"] == current else "",
+                                                         esc(d["crumb"])) for d in GUIDES)
+    items.append(
+        '<li class="has-dd"><a class="top%s" href="guides.html"%s>Guides</a>'
+        '<button class="dd-btn" type="button" aria-expanded="false" aria-controls="dd-guides"><span class="sr">Guides list</span></button>'
+        '<ul class="dd dd-one" id="dd-guides">%s<li class="dd-all"><a href="guides.html">All %d guides</a></li></ul></li>'
+        % (" cur" if current_cat == "guides" else "", ' aria-current="page"' if current == "guides" else "", dd, len(GUIDES)))
     return (
         '<body class="%s">\n<a class="skip" href="#main">Skip to content</a>\n'
         '<header class="site-header"><div class="wrap bar">\n'
@@ -344,12 +352,17 @@ def header(current, body_class, current_cat=None):
 
 
 def footer():
+    cols = [("Shop", [("shop", "All products")] + [(c["slug"], c["name"]) for c in CATS]),
+            ("Guides", [(d["slug"], d["crumb"]) for d in GUIDES]),
+            ("PickWise", [("about", "About"), ("how-we-pick", "How we pick"), ("contact", "Contact"),
+                          ("affiliate-disclosure", "Affiliate disclosure")])]
+    foot = "".join('<nav aria-label="%s"><strong>%s</strong><ul>%s</ul></nav>' % (t, t, "".join(
+        '<li><a href="%s.html">%s</a></li>' % (s, esc(l)) for s, l in ls)) for t, ls in cols)
     return (
-        '<footer class="site-footer"><div class="wrap">\n'
+        '<footer class="site-footer"><div class="wrap">\n<div class="foot">%s</div>\n'
         '<p>&copy; 2026 PickWise. Some links may earn us a commission. <a href="affiliate-disclosure.html">Affiliate disclosure</a>.</p>\n'
         '<p>PickWise is independent and not affiliated with AliExpress. Checkout, delivery and returns happen on AliExpress.</p>\n'
-        '<p><a href="about.html">About</a> &middot; <a href="how-we-pick.html">How we pick</a> &middot; <a href="contact.html">Contact</a> &middot; '
-        '<a href="sitemap.xml">Sitemap</a></p>\n</div></footer>\n'
+        '</div></footer>\n'
         '<dialog class="qv-dialog" id="qv" aria-labelledby="qv-title">'
         '<form method="dialog"><button class="qv-close" aria-label="Close quick view">&times;</button></form>'
         '<div class="qv-grid"><div class="qv-media" data-qv-media></div><div class="qv-body">'
@@ -368,7 +381,7 @@ def footer():
         '<span data-qv-pos></span><button type="button" data-qv-next aria-label="Next product">Next &rsaquo;</button></div>'
         '</dialog>\n'
         '<script src="script.js?v=%s" defer data-index="search-index.json?v=%s"></script>\n</body>\n</html>\n'
-    ) % (REL, HEART, LINK_ICON, PIN_ICON, VER, VER)
+    ) % (foot, REL, HEART, LINK_ICON, PIN_ICON, VER, VER)
 
 
 def breadcrumb_ld(trail):
@@ -442,15 +455,15 @@ def home_row(title, sid, items, more_href, more_text):
             % (sid, sid, esc(title), esc(more_href, True), esc(more_text), "".join(card(p) for p in items)))
 
 
+def best_sellers(c, n):
+    """The best seller of each of the first n types that have products."""
+    tops = [max(sub_items(c["key"], v), key=lambda p: int(p.get("orders") or 0), default=None) for v, _l in c["subs"]]
+    return [p for p in tops if p and p.get("image")][:n]
+
+
 def tile(c):
     """Category tile with three product photos, one from each of the first types that have products."""
-    pics = []
-    for v, _l in c["subs"]:
-        items = sorted(sub_items(c["key"], v), key=lambda p: -int(p.get("orders") or 0))
-        if items and items[0].get("image"):
-            pics.append(items[0])
-        if len(pics) == 3:
-            break
+    pics = best_sellers(c, 3)
     thumbs = "".join('<img src="%s" alt="" width="220" height="220" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
                      % esc(small_img(p["image"], 220), True) for p in pics)
     return ('<a class="tile3d t-%s" href="%s"><span class="tile-pics" aria-hidden="true">%s</span>'
@@ -471,10 +484,62 @@ def mix(items, n):
     return out
 
 
+def flip_card(p, on):
+    """A 3D card: listing photo on the front, the tip on the back. `on` starts turned to the tip."""
+    i = esc(str(p["id"]), True)
+    return (
+        '<article class="flip cat-%s%s" data-flip><div class="flip-in"><i></i><i></i><i></i>'
+        '<button class="flip-f" type="button" aria-expanded="%s" aria-controls="fl-%s"%s>'
+        '<img src="%s" alt="" width="480" height="480" decoding="async" referrerpolicy="no-referrer">'
+        '<span class="flip-n">%s</span><span class="flip-p">$%.2f</span><span class="flip-t">Turn over</span></button>'
+        '<div class="flip-b" id="fl-%s"%s><p class="flip-h">%s</p><p>%s</p>'
+        '<a href="%s.html?p=%s">See this product</a><button type="button">Turn back</button></div></div></article>'
+    ) % (CAT[p["category"]]["cls"], " on first" if on else "", "true" if on else "false", i, " inert" if on else "",
+         esc(small_img(p["image"]), True), esc(p["name"]), float(p["price"]), i, "" if on else " inert",
+         esc(p["name"]), esc(p["tip"]), p["sub"], i)
+
+
+def guide_rows(arts):
+    return '<ul class="guides">%s</ul>' % "".join(
+        '<li class="t-%s"><a href="%s.html"><strong>%s</strong><span>%s</span></a></li>'
+        % (CAT[d["parent"]]["cls"], d["slug"], esc(d["h1"]), esc(d["lead"])) for d in arts)
+
+
+def study_panel(h):
+    """The 50-listing study as a picture: 50 rings, 9 filled in. Numbers come from silver-listings-2026-12-28.csv."""
+    ring = '<pattern id="%s" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="15" cy="15" r="10" fill="%s" stroke="#7C5A00" stroke-width="2.5"/></pattern>'
+    return (
+        '<a class="study" href="aliexpress-925-silver-listings-checked.html">'
+        '<svg viewBox="0 0 300 150" aria-hidden="true"><defs>%s%s</defs><path fill="url(#ro)" d="M0 0h300v150H0z"/>'
+        '<path fill="url(#rf)" d="M0 0h270v30H0z"/></svg>'
+        '<%s>Only 9 of 50 \u201c925 silver\u201d listings gave a certificate number</%s>'
+        '<span>44 said they had a certificate. See what else we found, and what to check.</span></a>'
+        % (ring % ("ro", "none"), ring % ("rf", "#7C5A00"), h, h))
+
+
 def guides_home():
-    li = "".join('<li><a href="%s.html">%s</a></li>' % (d["slug"], esc(d["h1"])) for d in ARTICLES if d["parent"])
-    return ('<section aria-labelledby="guides"><h2 id="guides" class="sec">Buying guides</h2>'
-            '<ul class="subnav">%s</ul></section>\n' % li)
+    by = {d["slug"]: d for d in GUIDES}
+    return ('<section aria-labelledby="guides"><div class="sec-head"><h2 id="guides" class="sec">Buying guides</h2>'
+            '<a class="see-all" href="guides.html">See all %d</a></div><div class="guide-home">%s%s</div></section>\n'
+            % (len(GUIDES), study_panel("h3"), guide_rows([by[s] for s in HOME["guides"]])))
+
+
+def page_guides():
+    title, h1 = "AliExpress Buying Guides: Jewelry and Sizes | PickWise", "Buying guides"
+    desc = "Plain guides to buying on AliExpress: whether the jewelry is safe, what 925 and gold plated mean, and how to read a size chart."
+    items = ld({"@context": "https://schema.org", "@type": "ItemList", "name": h1, "numberOfItems": len(GUIDES),
+                "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": d["h1"], "url": url(d["slug"])}
+                                    for i, d in enumerate(GUIDES)]})
+    out = head(title, desc, "guides", [breadcrumb_ld([("Home", BASE), (h1, url("guides"))]), items]) + header("guides", "", "guides")
+    out += ('<main id="main"><div class="wrap">\n<p class="crumbs"><a href="index.html">Home</a> / Guides</p>\n<h1>%s</h1>\n'
+            '<p class="lead">What listings do not tell you, in plain words. Each guide starts with the short answer.</p>\n' % h1)
+    for c in CATS:
+        arts = [d for d in GUIDES if d["parent"] == c["key"] and d["slug"] != "aliexpress-925-silver-listings-checked"]
+        if arts:
+            out += '<h2 class="sec">%s</h2>\n<div class="%s">%s%s</div>\n' % (
+                esc(c["name"]), "guide-home" if c["key"] == "jewelry" else "", study_panel("h3") if c["key"] == "jewelry" else "",
+                guide_rows(arts))
+    return out + "</div></main>\n" + footer()
 
 
 def page_home():
@@ -485,16 +550,15 @@ def page_home():
     shown |= {p["id"] for p in cheap}
     rated = sorted([p for p in PRODUCTS if float(p.get("rating") or 0) >= 4.8 and p["id"] not in shown],
                    key=lambda p: (-float(p["rating"]), -int(p.get("orders") or 0)))[:8]
-    grid = eager("".join(card(p) for p in picks)) if picks else placeholders([c["key"] for c in CATS], 8)
+    grid = "".join(card(p) for p in picks) if picks else placeholders([c["key"] for c in CATS], 8)
     trust = "".join("<li><strong>%s</strong><span>%s</span></li>" % (esc(a), esc(b)) for a, b in HOME["trust"])
     quick = " ".join('<a href="%s">%s</a>' % (href(c["slug"]), esc(c["name"])) for c in CATS)
-    cube = ('<div class="cube-wrap"><div class="cube">'
-            '<i class="a">Beauty</i><i class="b">Jewelry</i><i class="c">Clothing</i>'
-            '<i class="d">Picked</i><i class="e"></i><i class="f"></i></div></div>')
+    by = {str(p["id"]): p for p in PRODUCTS}
+    flips = "".join(flip_card(by[i], n == 1) for n, i in enumerate(HOME["flip"]))
     body = (
-        '<main id="main"><div class="wrap">\n<section class="hero" data-hero>\n<div class="hero-copy">\n'
+        '<main id="main"><section class="hero" data-hero><div class="wrap">\n<div class="hero-copy">\n'
         "<h1>%s</h1>\n<p class=\"lead\">%s</p>\n%s\n<p class=\"quick\"><span>Browse:</span> %s</p>\n</div>\n"
-        '<div class="scene" aria-hidden="true">%s</div>\n</section>\n'
+        '<div class="flips"><div class="fan">%s</div></div>\n</div></section>\n<div class="wrap">\n%s'
         '<section aria-labelledby="new"><div class="sec-head"><h2 id="new" class="sec">New arrivals</h2>'
         '<a class="see-all" href="shop.html">See all %d</a></div><div class="grid">%s</div></section>\n'
         '<section aria-labelledby="recent" data-recent-sec hidden><div class="sec-head"><h2 id="recent" class="sec">Recently viewed</h2>'
@@ -502,12 +566,12 @@ def page_home():
         '<section aria-labelledby="cats"><h2 id="cats" class="sec">Shop by category</h2><div class="tiles">%s</div></section>\n'
         '%s%s'
         '<section aria-labelledby="types"><h2 id="types" class="sec">Shop by type</h2>%s</section>\n'
-        '%s<ul class="trust">%s</ul>\n</div></main>\n'
-    ) % (esc(HOME["h1"]), esc(HOME["lead"]), search_form("hero-search", "hero", "Search dresses, rings, makeup..."),
-         quick, cube, len(PRODUCTS), grid, "".join(tile(c) for c in CATS),
+        '<ul class="trust">%s</ul>\n</div></main>\n'
+    ) % (esc(HOME["h1"]), esc(HOME["lead"]), search_form("hero-search", "hero", "Search dresses, rings, makeup\u2026"),
+         quick, flips, guides_home(), len(PRODUCTS), grid, "".join(tile(c) for c in CATS),
          home_row("Under $5", "under5", cheap, "shop.html?price=0-5&sort=sold", "See all under $5"),
          home_row("Top rated", "toprated", rated, "shop.html?sort=rated", "See all top rated"),
-         types_html(), guides_home(), trust)
+         types_html(), trust)
     ld_site = ld({"@context": "https://schema.org", "@type": "WebSite", "name": "PickWise", "url": BASE,
                   "inLanguage": "en", "description": HOME["desc"],
                   "potentialAction": {"@type": "SearchAction", "target": BASE + "shop.html?q={search_term_string}",
@@ -561,25 +625,42 @@ def page_info(d, study=False):
 
 
 def page_article(d):
-    trail = [("Home", BASE), (d["crumb"], url(d["slug"]))]
+    guide = bool(d["parent"])
+    trail = [("Home", BASE)] + [("Guides", url("guides"))] * guide + [(d["crumb"], url(d["slug"]))]
     extra = [breadcrumb_ld(trail)]
-    if d["parent"]:
+    if guide:
         extra.append(ld({"@context": "https://schema.org", "@type": "Article", "headline": d["h1"],
                          "description": d["desc"], "inLanguage": "en", "mainEntityOfPage": url(d["slug"]),
                          "dateModified": d.get("updated", DATE), "author": {"@type": "Person", "name": "Amine Boubker", "url": url("about")},
                          "publisher": {"@type": "Organization", "name": "PickWise", "url": BASE}}))
     if faq_ld(d["slug"]):
         extra.append(faq_ld(d["slug"]))
-    out = head(d["title"], d["desc"], d["slug"], extra, og="article") + header(d["slug"], "")
-    out += '<main id="main"><div class="wrap prose-page">\n<p class="crumbs"><a href="index.html">Home</a> / %s</p>\n' % esc(d["crumb"])
+    out = head(d["title"], d["desc"], d["slug"], extra, og="article") + header(d["slug"], "", "guides" if guide else None)
+    out += '<main id="main"><div class="wrap prose-page">\n<p class="crumbs"><a href="index.html">Home</a> / %s%s</p>\n' % (
+        '<a href="guides.html">Guides</a> / ' if guide else "", esc(d["crumb"]))
     out += "<h1>%s</h1>\n<p class=\"lead\">%s</p>\n" % (esc(d["h1"]), esc(d["lead"]))
     if d["parent"]:
         out += '<p class="meta">By <a href="about.html">Amine Boubker</a>. Updated %s. Based on listing details, not hands-on testing.</p>\n' % nice_date(d.get("updated", DATE))
         out += '<p class="note">Some links on PickWise may earn us a commission. <a href="affiliate-disclosure.html">How this works</a>.</p>\n'
-    more = [a for a in ARTICLES if a["parent"] and a["parent"] == d["parent"] and a["slug"] != d["slug"]]
-    more_html = ('<section class="guide"><h2>More guides</h2><ul>%s</ul></section>\n' % "".join(
-        '<li><a href="%s.html">%s</a></li>' % (a["slug"], esc(a["h1"])) for a in more)) if more else ""
-    return out + '<div class="prose">' + d["body"] + "</div>\n" + faq_html(d["slug"]) + more_html + "</div></main>\n" + footer()
+    if not guide:
+        return out + '<div class="prose">' + d["body"] + "</div>\n" + faq_html(d["slug"]) + "</div></main>\n" + footer()
+    toc = []
+
+    def add_id(m):
+        i = re.sub(r"[^a-z0-9]+", "-", html.unescape(m.group(1)).lower()).strip("-")
+        toc.append('<li><a href="#%s">%s</a></li>' % (i, m.group(1)))
+        return '<h2 id="%s">%s</h2>' % (i, m.group(1))
+
+    body = re.sub(r"<h2>(.*?)</h2>", add_id, d["body"])
+    c = CAT[d["parent"]]
+    picks = home_row("%s picks, each with a tip" % c["name"].split(" ")[-1 if c["key"] == "clothing" else 0], "picks",
+                     best_sellers(c, 4), href(c["slug"]), "See all")
+    more = [a for a in GUIDES if a["slug"] != d["slug"]]
+    more.sort(key=lambda a: a["parent"] != d["parent"])
+    return (out + '<div class="read"><details class="toc"><summary>On this page</summary><ul>%s</ul></details>\n'
+            '<div class="prose">%s</div></div>\n' % ("".join(toc), body) + faq_html(d["slug"]) + picks +
+            '<section aria-labelledby="more"><h2 id="more" class="sec">More guides</h2>%s</section>\n' % guide_rows(more) +
+            "</div></main>\n" + footer())
 
 
 def guide_links(cat_key):
@@ -610,6 +691,7 @@ def page_404():
 <li><a href="/PickWise/beauty-health.html">Beauty &amp; Health</a></li>
 <li><a href="/PickWise/jewelry-accessories.html">Jewelry &amp; Accessories</a></li>
 <li><a href="/PickWise/womens-clothing.html">Women's Clothing</a></li>
+<li><a href="/PickWise/guides.html">Buying guides</a></li>
 </ul>
 </div></main>
 </body>
@@ -624,6 +706,7 @@ def search_index():
             n = len(sub_items(c["key"], v))
             if n:
                 t.append({"l": l, "h": v + ".html", "i": "%d in %s" % (n, c["name"])})
+    t += [{"l": d["crumb"], "h": d["slug"] + ".html", "i": "Guide"} for d in GUIDES]
     t.append({"l": "Saved items", "h": "shop.html?saved=1", "i": "Your wishlist"})
     p = [{"id": str(x["id"]), "n": x["name"], "s": SUBLABEL.get(x["sub"], ""), "c": CAT[x["category"]]["name"],
           "h": "%s.html?p=%s" % (x["sub"], x["id"]), "im": x.get("image", ""), "pr": round(float(x["price"]), 2),
@@ -673,7 +756,7 @@ def llms_txt():
 
 def sitemap():
     subs = [v for c in CATS for v, _l in c["subs"] if len(sub_items(c["key"], v)) >= 2]
-    slugs = ["index"] + [c["slug"] for c in CATS if any(p["category"] == c["key"] for p in PRODUCTS)] + subs + \
+    slugs = ["index", "guides"] + [c["slug"] for c in CATS if any(p["category"] == c["key"] for p in PRODUCTS)] + subs + \
             [d["slug"] for d in INFO] + [d["slug"] for d in ARTICLES]
     body = "".join("<url><loc>%s</loc><lastmod>%s</lastmod></url>\n" % (url(s), lastmod(s)) for s in slugs)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -687,6 +770,7 @@ def write(name, text):
 
 if __name__ == "__main__":
     write("index.html", page_home())
+    write("guides.html", page_guides())
     for c in CATS:
         write(c["slug"] + ".html", page_listing(c["slug"], c["title"], c["desc"], c["name"], c["lead"],
                                                 list(c["subs"]), "sub", [c["key"]], 8, c))

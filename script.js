@@ -101,13 +101,40 @@
     if (a) addRecent(a.closest('.card').getAttribute('data-id'));
   });
 
+  // ---------- hero cards: turn over to read the tip ----------
+  $$('[data-flip]').forEach(function (f) {
+    var front = $('.flip-f', f), back = $('.flip-b', f), un = $('button', back);
+    function turn(on) {
+      f.classList.remove('first');
+      f.classList.toggle('on', on);
+      front.setAttribute('aria-expanded', on ? 'true' : 'false');
+      front.inert = on; back.inert = !on;
+      (on ? un : front).focus({ preventScroll: true });
+    }
+    front.addEventListener('click', function () { turn(true); });
+    un.addEventListener('click', function () { turn(false); });
+  });
+
+  // ---------- phones: the header slides away while reading down and returns on the way up ----------
+  var bar = $('.site-header'), lastY = window.scrollY;
+  if (bar) window.addEventListener('scroll', function () {
+    var y = window.scrollY;
+    if (Math.abs(y - lastY) < 8) return;
+    bar.classList.toggle('away', y > lastY && y > 160 && !(nav && nav.classList.contains('open')));
+    lastY = y;
+  }, { passive: true });
+
+  // ---------- guides: the page list is open beside the text on wide screens ----------
+  var toc = $('.toc');
+  if (toc && window.matchMedia('(min-width: 900px)').matches) toc.open = true;
+
   // ---------- 3D tilt and hero parallax (mouse only, skipped when reduced motion is on) ----------
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   if (!calm && fine) {
     document.addEventListener('pointermove', function (e) {
-      var t = e.target.closest ? e.target.closest('.card:not(.ph), .tile3d') : null;
-      $$('.card, .tile3d').forEach(function (el) {
+      var t = e.target.closest ? e.target.closest('.tile3d') : null;
+      $$('.tile3d').forEach(function (el) {
         if (el !== t) { el.style.removeProperty('--rx'); el.style.removeProperty('--ry'); }
       });
       if (t) {

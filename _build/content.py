@@ -81,10 +81,15 @@ SEO = {
 }
 
 HOME = dict(
+    # hero cards that turn over: product ids whose tip corrects the photo. The middle one starts turned.
+    flip=["3256808092302200", "3256809152611375", "3256803312861945"],
+    # guides on the home page, most searched first; the study has its own panel
+    guides=["is-aliexpress-jewelry-safe", "aliexpress-size-chart-guide", "gold-plated-vs-sterling-silver-jewelry",
+               "does-gold-plated-jewelry-tarnish"],
     title="PickWise: Beauty, Jewelry and Fashion Picks for Women",
     desc="A small, growing shop of beauty, jewelry and clothing finds for women. Every item has a short tip and links to its AliExpress listing.",
     h1="Beauty, jewelry and fashion, picked for women",
-    lead="Finds from AliExpress, each with a short tip so you know what to expect before you order.",
+    lead="AliExpress finds with a short tip on each one. Turn a card over to see what its photo leaves out.",
     trust=[
         ("Every item links to its AliExpress listing", "See the full photos, reviews and seller details there."),
         ("Checkout and delivery are on AliExpress", "PickWise does not take payments or ship orders."),
