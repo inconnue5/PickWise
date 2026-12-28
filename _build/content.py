@@ -111,7 +111,9 @@ INFO = [
 <h2>What PickWise is not</h2>
 <p>PickWise is not the seller. We do not take payments, ship parcels or handle returns. Checkout, delivery and returns happen on AliExpress. PickWise is independent and is not affiliated with AliExpress.</p>
 <h2>Who runs it</h2>
-<p>PickWise is created and maintained by Amine Boubker, based in Morocco. The site is written in English for shoppers around the world.</p>
+<p>PickWise is created and maintained by Amine Boubker, a junior SEO specialist based in Morocco. The site is written in English for shoppers around the world. Amine is not a jeweler or a metal expert, so the guides link to test results, official rules and specialist sources.</p>
+<h2>How the guides are made</h2>
+<p>The guides use listing details, buyer reviews and outside sources. AI tools help with research, drafting and images, and Amine decides what goes online. Unless a page says so, we have not bought or worn the products. If you find a mistake, <a href="contact.html">tell us</a> and we will correct it.</p>
 <h2>How the site earns</h2>
 <p>Some links may earn us a commission at no extra cost to you. Read the <a href="affiliate-disclosure.html">affiliate disclosure</a>.</p>
 """),

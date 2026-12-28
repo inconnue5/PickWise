@@ -179,3 +179,151 @@ def apply(A):
 <p>Browse <a href="necklaces.html">necklaces</a>, <a href="bracelets.html">bracelets</a>, <a href="earrings.html">earrings</a>, <a href="rings.html">rings</a> and <a href="anklets.html">anklets</a>, or read <a href="is-aliexpress-jewelry-safe.html">is AliExpress jewelry safe?</a></p>
 ''')
     A.append(new)
+
+    # ---- study of 50 "925 silver" listings, data in silver-listings-2026-12-28.csv
+    A.append(dict(slug='aliexpress-925-silver-listings-checked',parent='jewelry',crumb='50 silver listings checked',
+     title='We Checked 50 AliExpress 925 Silver Listings | PickWise',
+     desc='We read 50 AliExpress listings sold as 925 silver. 44 said they had a certificate, but only 9 gave a certificate number. See what to check.',
+     h1='We checked 50 AliExpress 925 silver listings: what they show',
+     lead='Most listings say "silver" and "certificate". Few give a number you could check.',updated=D,body=f'''
+<h2>The short answer</h2>
+<p>A listing cannot prove that a piece is real silver. We read 50 AliExpress listings with "925" in the title on 28 December 2026. <strong>44 of 50 said they had a certificate, but only 9 gave a certificate number.</strong> We did not buy or test any of the pieces, so this page does not say which ones are real.</p>
+
+<h2>What the 50 listings said</h2>
+<table>
+<thead><tr><th>In the listing details</th><th>Listings</th><th>Share</th></tr></thead>
+<tbody>
+<tr><td>Metal type is "silver"</td><td>47 of 50</td><td>94%</td></tr>
+<tr><td>Says it has a certificate</td><td>44 of 50</td><td>88%</td></tr>
+<tr><td>Metal stamp is "925, Sterling"</td><td>37 of 50</td><td>74%</td></tr>
+<tr><td>Gives a certificate number</td><td>9 of 50</td><td>18%</td></tr>
+</tbody>
+</table>
+
+<h2>Three things that did not add up</h2>
+<ul>
+<li><strong>Certificate numbers that are not numbers.</strong> Eight listings filled in that box with something else, such as "item", "original design", "/" or the product name.</li>
+<li><strong>"No certificate", but a certificate type.</strong> Six listings said they had no certificate. Five of them still named a certificate type.</li>
+<li><strong>Silver in the title, "None" in the details.</strong> Three listings with "925" in the title gave "None" as the metal type.</li>
+</ul>
+<p>These can be simple form mistakes. They do not prove that a piece is fake, but they show why the details box is weak evidence.</p>
+
+<h2>Results by type</h2>
+<table>
+<thead><tr><th>Type</th><th>Listings</th><th>925 stamp listed</th><th>Certificate number</th></tr></thead>
+<tbody>
+<tr><td>Rings</td><td>13</td><td>9</td><td>4</td></tr>
+<tr><td>Earrings</td><td>13</td><td>9</td><td>3</td></tr>
+<tr><td>Necklaces</td><td>12</td><td>8</td><td>1</td></tr>
+<tr><td>Bracelets</td><td>12</td><td>11</td><td>1</td></tr>
+</tbody>
+</table>
+<p>The groups are small, so do not read much into the differences between them.</p>
+
+<h2>What 925 should mean</h2>
+<p>925 means 92.5% silver. In the US, the {FTC} say "sterling silver" should only be used for metal that is at least 925 parts silver per 1,000. A stamp or a listing is still the seller's claim. An independent {TAENK} covers what a lab found in low-cost jewelry, and we explain it in <a href="is-aliexpress-jewelry-safe.html">is AliExpress jewelry safe?</a></p>
+
+<h2>How to use this when you shop</h2>
+<ol>
+<li>Open the specifications and compare them with the title. Skip the listing if they disagree.</li>
+<li>If a certificate matters to you, ask the seller for its number and who issued it before you order.</li>
+<li>Check what the certificate covers. On moissanite jewelry it may be about the stone, not the silver.</li>
+<li>Look for buyer photos that show the stamp, and read the low-star reviews.</li>
+<li>For an expensive piece, have a jeweler test it while you can still return it.</li>
+</ol>
+
+<h2>How we did it</h2>
+<ul>
+<li>We searched AliExpress for 925 sterling silver rings, earrings, necklaces and bracelets.</li>
+<li>We took the first listings in AliExpress's own order with "925" or "S925" in the title that matched the type: 50 in total.</li>
+<li>We read the specifications of each one on 28 December 2026, from Morocco, with the help of an AI tool to collect and count the details.</li>
+<li>A certificate number counted if it had at least six digits in a row. One of the nine starts with "GRA", a name we saw on moissanite listings, so it may be about the stone.</li>
+</ul>
+<p><strong>Limits:</strong> 50 listings is a small sample, search results differ by country, and sellers can edit a listing at any time. We did not check stamps in photos, contact sellers or verify certificates.</p>
+<p>You can <a href="silver-listings-2026-12-28.csv">download the data (CSV)</a>. We left out listing numbers so that no seller is singled out.</p>
+
+<p>Next: <a href="gold-plated-vs-sterling-silver-jewelry.html">gold plated vs sterling silver</a>, or browse <a href="rings.html">rings</a>, <a href="earrings.html">earrings</a>, <a href="necklaces.html">necklaces</a> and <a href="bracelets.html">bracelets</a>.</p>
+'''))
+
+    JM='<a href="https://www.jewelersmutual.com/resources/individuals/gold/does-gold-plated-jewelry-tarnish" rel="noopener">Jewelers Mutual</a>'
+    JMC='<a href="https://www.jewelersmutual.com/resources/individuals/cleaning/how-to-clean-gold-plated-jewelry" rel="noopener">Jewelers Mutual cleaning guide</a>'
+    CFR='<a href="https://www.law.cornell.edu/cfr/text/16/23.3" rel="noopener">US Federal Trade Commission guides</a>'
+    VER='<a href="https://www.law.cornell.edu/cfr/text/16/23.4" rel="noopener">2.5 microns</a>'
+    A.append(dict(slug='does-gold-plated-jewelry-tarnish',parent='jewelry',crumb='Does gold plated jewelry tarnish?',
+     title='Does Gold Plated Jewelry Tarnish? How Long It Lasts | PickWise',
+     desc='Yes, gold plated jewelry can tarnish once the thin gold layer wears. See why it happens, how to slow it down and how to clean it safely.',
+     h1='Does gold plated jewelry tarnish?',lead='Yes, with time. The metal under the gold is usually what changes color.',updated=D,body=f'''
+<h2>The short answer</h2>
+<p>Gold plated jewelry can tarnish. The gold layer is thin, and friction or chemicals wear it away. The metal underneath then meets air and moisture and changes color. {JM}, a jewelry insurer, says plated pieces generally last several years with proper care.</p>
+
+<h2>Tarnish or worn plating?</h2>
+<table>
+<thead><tr><th>What you see</th><th>Likely cause</th><th>Can you fix it at home?</th></tr></thead>
+<tbody>
+<tr><td>Dull film, color still even</td><td>Lotion, soap or light tarnish</td><td>Often, with a gentle clean</td></tr>
+<tr><td>Dark, brown or green patches</td><td>Copper or brass showing through</td><td>Only partly. The gold is worn there</td></tr>
+<tr><td>Silver-colored patches on edges</td><td>Steel or silver showing through</td><td>No. It needs new plating</td></tr>
+</tbody>
+</table>
+
+<h2>What makes it wear faster</h2>
+<ul>
+<li><strong>Friction:</strong> rings and bracelets rub against things more than earrings do.</li>
+<li><strong>Sweat and water:</strong> take pieces off for workouts, showers and swimming.</li>
+<li><strong>Chemicals:</strong> chlorine, bleach and harsh cleaners damage the layer.</li>
+</ul>
+
+<h2>How thick is the gold?</h2>
+<p>Thicker gold takes longer to wear through. These are the minimum thicknesses in the {CFR}:</p>
+<table>
+<thead><tr><th>Term</th><th>Minimum gold layer</th></tr></thead>
+<tbody>
+<tr><td>Gold plated or gold electroplate</td><td>0.175 microns</td></tr>
+<tr><td>Heavy gold electroplate</td><td>2.5 microns</td></tr>
+<tr><td>Vermeil, over sterling silver</td><td>{VER}</td></tr>
+</tbody>
+</table>
+<p>So the vermeil minimum is about 14 times thicker than the basic plating minimum. These are US guides. Sellers in other countries may use the words more loosely, so look for a number in microns on the listing.</p>
+
+<h2>How to clean it</h2>
+<ol>
+<li>Mix a few drops of mild dish soap into warm water.</li>
+<li>Soak the piece for a few minutes. Do not leave pearls or opals to soak.</li>
+<li>Brush it gently with a soft brush.</li>
+<li>Rinse, then dry it at once with a soft, lint-free cloth.</li>
+</ol>
+<p>The {JMC} says to avoid baking soda, vinegar, hydrogen peroxide, bleach and ammonia. Polishing can lift light tarnish, but it will not bring back gold that has worn off. A jeweler can plate the piece again.</p>
+
+<h2>How to make it last</h2>
+<ul>
+<li>Put on perfume and lotion first, and jewelry last.</li>
+<li>Wipe the piece with a soft, dry cloth after you wear it.</li>
+<li>Store each piece separately in a dry place.</li>
+</ul>
+
+<h2>What to check before you buy</h2>
+<ul>
+<li>The metal under the gold: stainless steel resists rust, while brass and copper tarnish more easily.</li>
+<li>A thickness in microns. If there is none, expect a thin layer.</li>
+<li>Buyer photos taken after some weeks of wear. "Tarnish free" is only the seller's claim.</li>
+</ul>
+<p>For daily wear, plain stainless steel has no gold layer to lose. See <a href="does-stainless-steel-jewelry-rust.html">does stainless steel jewelry rust?</a>, compare metals in <a href="gold-plated-vs-sterling-silver-jewelry.html">gold plated vs sterling silver</a>, or browse <a href="necklaces.html">necklaces</a>, <a href="rings.html">rings</a> and <a href="bracelets.html">bracelets</a>. If your skin turns green, read <a href="jewelry-green-skin-nickel-allergy.html">why jewelry turns skin green</a>.</p>
+'''))
+
+    by = {a['slug']: a for a in A}
+    def sub(slug, *pairs):
+        b = by[slug]['body']
+        for old, new_ in pairs:
+            assert b.count(old) == 1, (slug, old, b.count(old))
+            b = b.replace(old, new_)
+        by[slug].update(body=b, updated=D)
+    sub('gold-plated-vs-sterling-silver-jewelry',
+        ('<p>Standards for words like vermeil and gold filled differ between countries.', f'<p>In the US, the {CFR} set minimums for these words. For example, basic gold plating needs 0.175 microns of gold and vermeil needs {VER}. Other countries have different rules.'),
+        ('but a stamp alone does not prove the metal.', 'but a stamp alone does not prove the metal. In <a href="aliexpress-925-silver-listings-checked.html">50 silver listings we checked</a>, only 9 gave a certificate number.'),
+        ('<p>Words like "tarnish free" are', '<p>Read more: <a href="does-gold-plated-jewelry-tarnish.html">does gold plated jewelry tarnish?</a></p>\n<p>Words like "tarnish free" are'))
+    sub('aliexpress-size-chart-guide',
+        ('It should be snug, not tight.', 'It should be <a href="https://pubs.nmsu.edu/_c/C220/" rel="noopener">snug, not tight</a>, says New Mexico State University\'s measuring guide. Use a tape that does not stretch.'))
+    sub('is-aliexpress-jewelry-safe',
+        ('<p>Next: <a href="gold-plated', '<p>We also read <a href="aliexpress-925-silver-listings-checked.html">50 AliExpress listings sold as 925 silver</a>. Only 9 gave a certificate number.</p>\n<p>Next: <a href="gold-plated'))
+    sub('does-stainless-steel-jewelry-rust',
+        ('Cleaning will not bring it back', 'Cleaning will not bring it back. <a href="does-gold-plated-jewelry-tarnish.html">More on worn plating</a>'))

@@ -547,7 +547,7 @@ def page_info(d, study=False):
         extra.append(ld({"@context": "https://schema.org", "@type": "Article", "headline": d["h1"],
                          "description": d["desc"], "inLanguage": "en", "mainEntityOfPage": url(d["slug"]),
                          "datePublished": d["published"], "dateModified": d["updated"],
-                         "author": {"@type": "Person", "name": "Amine Boubker"},
+                         "author": {"@type": "Person", "name": "Amine Boubker", "url": url("about")},
                          "publisher": {"@type": "Organization", "name": "PickWise", "url": BASE}}))
     out = head(d["title"], d["desc"], d["slug"], extra, robots, og="article" if study else "website")
     out += header(d["slug"], "")
@@ -566,7 +566,7 @@ def page_article(d):
     if d["parent"]:
         extra.append(ld({"@context": "https://schema.org", "@type": "Article", "headline": d["h1"],
                          "description": d["desc"], "inLanguage": "en", "mainEntityOfPage": url(d["slug"]),
-                         "dateModified": d.get("updated", DATE), "author": {"@type": "Person", "name": "Amine Boubker"},
+                         "dateModified": d.get("updated", DATE), "author": {"@type": "Person", "name": "Amine Boubker", "url": url("about")},
                          "publisher": {"@type": "Organization", "name": "PickWise", "url": BASE}}))
     if faq_ld(d["slug"]):
         extra.append(faq_ld(d["slug"]))
@@ -574,7 +574,7 @@ def page_article(d):
     out += '<main id="main"><div class="wrap prose-page">\n<p class="crumbs"><a href="index.html">Home</a> / %s</p>\n' % esc(d["crumb"])
     out += "<h1>%s</h1>\n<p class=\"lead\">%s</p>\n" % (esc(d["h1"]), esc(d["lead"]))
     if d["parent"]:
-        out += '<p class="meta">By Amine Boubker. Updated %s. Based on listing details, not hands-on testing.</p>\n' % nice_date(d.get("updated", DATE))
+        out += '<p class="meta">By <a href="about.html">Amine Boubker</a>. Updated %s. Based on listing details, not hands-on testing.</p>\n' % nice_date(d.get("updated", DATE))
         out += '<p class="note">Some links on PickWise may earn us a commission. <a href="affiliate-disclosure.html">How this works</a>.</p>\n'
     more = [a for a in ARTICLES if a["parent"] and a["parent"] == d["parent"] and a["slug"] != d["slug"]]
     more_html = ('<section class="guide"><h2>More guides</h2><ul>%s</ul></section>\n' % "".join(
@@ -632,15 +632,25 @@ def search_index():
 
 
 def lastmod(slug):
-    """Today if the built page differs from the last commit, else the date of its last commit."""
+    """Date the page's own content (title + <main>) last changed. Menu, footer and ?v= changes do not count."""
     f = slug + ".html"
+
+    def core(h):
+        return re.sub(r"\?v=\w+", "", "".join(re.findall(r"<title>.*?</title>|<main.*?</main>", h.replace("\r\n", "\n"), re.S)))
+
+    def git(*a):
+        return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, encoding="utf-8", errors="replace").stdout
+
     try:
-        changed = subprocess.run(["git", "diff", "--quiet", "HEAD", "--", f], cwd=ROOT).returncode != 0
-        tracked = subprocess.run(["git", "ls-files", "--error-unmatch", f], cwd=ROOT, capture_output=True).returncode == 0
-        if changed or not tracked:
-            return datetime.date.today().isoformat()
-        out = subprocess.run(["git", "log", "-1", "--format=%cs", "--", f], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-        return out or DATE
+        with open(os.path.join(ROOT, f), encoding="utf-8") as fh:
+            now = core(fh.read())
+        day = datetime.date.today().isoformat()
+        for line in git("log", "--format=%H %cs", "--", f).splitlines():
+            sha, d = line.split()
+            if core(git("show", "%s:%s" % (sha, f))) != now:
+                break
+            day = d
+        return day
     except OSError:
         return DATE
 
