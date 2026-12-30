@@ -54,7 +54,7 @@ def asset_ver():
     h = hashlib.md5()
     for n in ("styles.css", "script.js"):
         with open(os.path.join(ROOT, n), "rb") as f:
-            h.update(f.read())
+            h.update(f.read().replace(b"\r\n", b"\n"))  # same hash on Windows and Linux checkouts
     return h.hexdigest()[:8]
 
 

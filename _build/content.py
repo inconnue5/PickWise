@@ -524,3 +524,21 @@ _art("gold-plated-vs-sterling-silver-jewelry")["updated"] = "2026-12-24"
 
 import guides
 guides.apply(ARTICLES)
+
+# 2026-12-30: titles and wording matched to Search Console queries (28 days to 2026-12-27).
+_art("aliexpress-size-chart-guide").update(
+    title="AliExpress Size Chart Guide: cm to Inches | PickWise",
+    desc="How to read an AliExpress size chart: where to measure, a cm to inches table, and why AliExpress sizes do not match one US size.",
+    updated="2026-12-30")
+_art("gold-plated-vs-sterling-silver-jewelry").update(
+    title="Gold Plated vs Sterling Silver vs Vermeil | PickWise",
+    desc="Gold plated vs sterling silver, and what gold over sterling silver (vermeil) means. How each one wears, tarnishes and reads on a listing.",
+    updated="2026-12-30")
+_insert("gold-plated-vs-sterling-silver-jewelry", "<h2>Gold plated vs stainless steel</h2>", """
+<h2>What is gold over sterling silver?</h2>
+<p>It is a sterling silver piece with a layer of gold on the outside. Ordinary gold plated jewelry often has brass or another base metal underneath, so the main difference is what you see when the gold wears off: silver, or a base metal.</p>
+<p>In the US, a piece can be called <a href="https://www.law.cornell.edu/cfr/text/16/23.4" rel="noopener">vermeil</a> when the gold is at least 10 karat and at least 2.5 microns thick. A listing that only says "gold over silver" may have a thinner layer, so look for the thickness.</p>
+<p><strong>Is 10k gold plated over sterling silver good?</strong> The 10k tells you how pure the gold layer is, about 41.7% gold. It does not tell you how thick the layer is. Thickness and how often you wear the piece matter more for how long the color lasts.</p>
+""")
+
+_art("does-gold-plated-jewelry-tarnish")["title"] = "Does Gold Plated Jewelry Tarnish? | PickWise"
